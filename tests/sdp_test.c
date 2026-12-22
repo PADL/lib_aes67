@@ -43,14 +43,13 @@ static void make_sender(aes67_sdp_t *sdp) {
     sdp->clock_offset = 0;
 }
 
-static void a_sender_sdp_carries_the_ravenna_attributes(void) {
+static void a_sender_sdp_states_its_ttl(void) {
     static const char expected[] =
         "v=0\r\n"
         "o=- 1234567890 1234567890 IN IP4 10.10.32.8\r\n"
         "s=Monitor Two : 1\r\n"
         "c=IN IP4 239.69.1.2/32\r\n"
         "t=0 0\r\n"
-        "a=clock-domain:PTPv2 0\r\n"
         "a=keywds:XMOS\r\n"
         "m=audio 5004 RTP/AVP 96\r\n"
         "i=Output 1\r\n"
@@ -58,10 +57,7 @@ static void a_sender_sdp_carries_the_ravenna_attributes(void) {
         "a=rtpmap:96 L24/48000/8\r\n"
         "a=ptime:1.000000\r\n"
         "a=ts-refclk:ptp=IEEE1588-2008:00-1d-c1-ff-fe-12-34-56\r\n"
-        "a=mediaclk:direct=0\r\n"
-        "a=clock-domain:PTPv2 0\r\n"
-        "a=sync-time:0\r\n"
-        "a=framecount:48\r\n";
+        "a=mediaclk:direct=0\r\n";
     aes67_sdp_t sdp;
     char text[AES67_SDP_MAX_LEN];
 
@@ -81,12 +77,8 @@ static void a_written_sdp_parses_back_and_rewrites_the_same(void) {
     sdp.clock_offset = 3000000000u;
     sdp.packet_duration = 0.125;
     EXPECT(aes67_sdp_to_string(&sdp, text, sizeof(text)) == AES67_STATUS_OK);
-    EXPECT_CONTAINS(text, "t=0 0\r\na=clock-domain:PTPv2 3\r\n");
     EXPECT_CONTAINS(text, "a=ts-refclk:ptp=IEEE1588-2008:00-1d-c1-ff-fe-12-34-56:3\r\n");
-    EXPECT_CONTAINS(text, "a=mediaclk:direct=3000000000\r\n"
-                          "a=clock-domain:PTPv2 3\r\n"
-                          "a=sync-time:3000000000\r\n"
-                          "a=framecount:6\r\n");
+    EXPECT_CONTAINS(text, "c=IN IP4 239.69.1.2/32\r\n");
 
     EXPECT(aes67_sdp_parse_string(text, &parsed) == AES67_STATUS_OK);
     EXPECT(strcmp(parsed.address, "239.69.1.2") == 0);
@@ -95,8 +87,6 @@ static void a_written_sdp_parses_back_and_rewrites_the_same(void) {
     EXPECT(parsed.channel_count == 8 && parsed.sample_rate == 48000);
     EXPECT(parsed.ptp_domain == 3);
     EXPECT(parsed.clock_offset == 3000000000u);
-    EXPECT(parsed.sync_time == parsed.clock_offset);
-    EXPECT(parsed.framecount == 6);
 
     EXPECT(aes67_sdp_to_string(&parsed, again, sizeof(again)) == AES67_STATUS_OK);
     EXPECT(strcmp(text, again) == 0);
@@ -171,7 +161,6 @@ static void a_parsed_ttl_is_not_part_of_the_address(void) {
     EXPECT(aes67_sdp_parse_string(dante, &parsed) == AES67_STATUS_OK);
     EXPECT(strcmp(parsed.address, "239.69.20.1") == 0);
     EXPECT(parsed.clock_offset == 1266592257u);
-    EXPECT(parsed.sync_time == 0 && parsed.framecount == 0);
 }
 
 static void a_withdrawn_sender_writes_only_its_origin(void) {
@@ -216,7 +205,7 @@ static void the_longest_sender_sdp_fits_every_sdp_buffer(void) {
 }
 
 int main(void) {
-    a_sender_sdp_carries_the_ravenna_attributes();
+    a_sender_sdp_states_its_ttl();
     a_written_sdp_parses_back_and_rewrites_the_same();
     the_ttl_follows_the_groups_scope();
     a_session_is_announced_with_its_own_ttl();
