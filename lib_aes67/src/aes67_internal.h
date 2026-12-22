@@ -119,6 +119,9 @@ static inline int popcount(uint32_t x) {
 #define AES67_VLAN_ID 0
 #endif
 
+// IP TTL of sent RTP packets, which the SDP's c= line states (RFC 4566 Section 5.7)
+#define AES67_RTP_MULTICAST_TTL 1
+
 #define NANOSECONDS_PER_SECOND (1000000000)
 #define MAX_REASONABLE_DELAY_NS (1000000000UL) // 1 second max delay
 
