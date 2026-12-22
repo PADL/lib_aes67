@@ -1,0 +1,2 @@
+Minimal stand-ins for the XMOS tool chain headers, so the portable parts of
+lib_aes67 (the SDP writer and parser) build and run on a host.

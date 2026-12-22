@@ -76,3 +76,7 @@ void aes67_submit_sender_samples(chanend media,
 - lib\_ethernet (Ethernet MAC support)
 - lib\_xtcp (TCP/IP stack)
 - lwIP (TCP/IP stack)
+
+## Tests
+
+`make -C tests` builds the SDP writer and parser for the host, with stand-ins for the XMOS headers, and runs their tests.
