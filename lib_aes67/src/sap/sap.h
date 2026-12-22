@@ -177,6 +177,10 @@ aes67_status_t aes67_sdp_get_ptp_gmid(REFERENCE_PARAM(const aes67_sdp_t, sdp),
 
 int aes67_sdp_get_ptp_domain(REFERENCE_PARAM(const aes67_sdp_t, sdp));
 
+// the TTL a session's SAP announcements are sent with (RFC 2974 Section 3):
+// its IPv4 group's, else AES67_MULTICAST_TTL
+uint8_t aes67_sap_ttl(REFERENCE_PARAM(const aes67_sdp_t, sdp));
+
 aes67_status_t aes67_sdp_get_ipv4_port(REFERENCE_PARAM(const aes67_sdp_t, sdp),
                                        REFERENCE_PARAM(uint16_t, __port));
 
