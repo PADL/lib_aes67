@@ -541,6 +541,12 @@ int aes67_sdp_get_ptp_domain(const aes67_sdp_t *sdp) {
     return sdp->ptp_domain;
 }
 
+uint8_t aes67_sap_ttl(const aes67_sdp_t *sdp) {
+    unsigned ttl = sdp_connection_ttl(sdp);
+
+    return ttl != 0 ? ttl : AES67_MULTICAST_TTL;
+}
+
 aes67_status_t aes67_sdp_get_ipv4_port(const aes67_sdp_t *sdp, uint16_t *__port) {
     int parsed_port = atoi(sdp->port);
 

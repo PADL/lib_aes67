@@ -506,6 +506,12 @@ sap_advertise_sender(client xtcp_if i_xtcp,
     if (status != AES67_STATUS_OK)
         return status;
 
+    // one socket announces every session, so its TTL is set for each
+    uint8_t ttl = aes67_sap_ttl(sdp);
+    if (i_xtcp.setsockopt(sap_tx_socket, XTCP_SOCKET_LEVEL_IP,
+                          XTCP_IP_SOCKET_OPTION_MULTICAST_TTL, &ttl, 1) != XTCP_SUCCESS)
+        return AES67_STATUS_SOCKET_ERROR;
+
     if (aes67_sap_send_sdp_string(i_xtcp, sock, sdp_string, message_type) < 0)
         return AES67_STATUS_SOCKET_ERROR;
 

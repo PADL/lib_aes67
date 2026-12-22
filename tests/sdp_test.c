@@ -123,6 +123,22 @@ static void the_ttl_follows_the_groups_scope(void) {
     EXPECT_CONTAINS(text, "c=IN IP4 224.0.1.129/32\r\n");
 }
 
+static void a_session_is_announced_with_its_own_ttl(void) {
+    static const uint8_t local_control[4] = {224, 0, 0, 107};
+    static const uint8_t administered[4] = {239, 69, 1, 2};
+    static const uint8_t host[4] = {10, 10, 32, 9};
+    aes67_sdp_t sdp;
+
+    // RFC 2974 Section 3: a SAP announcement goes as far as its session
+    make_sender(&sdp);
+    aes67_sdp_set_ipv4_address(&sdp, local_control);
+    EXPECT(aes67_sap_ttl(&sdp) == 1);
+    aes67_sdp_set_ipv4_address(&sdp, administered);
+    EXPECT(aes67_sap_ttl(&sdp) == 32);
+    aes67_sdp_set_ipv4_address(&sdp, host);
+    EXPECT(aes67_sap_ttl(&sdp) == AES67_MULTICAST_TTL);
+}
+
 static void a_unicast_or_ipv6_connection_has_no_ttl(void) {
     static const uint8_t host[4] = {10, 10, 32, 9};
     aes67_sdp_t sdp;
@@ -203,6 +219,7 @@ int main(void) {
     a_sender_sdp_carries_the_ravenna_attributes();
     a_written_sdp_parses_back_and_rewrites_the_same();
     the_ttl_follows_the_groups_scope();
+    a_session_is_announced_with_its_own_ttl();
     a_unicast_or_ipv6_connection_has_no_ttl();
     a_parsed_ttl_is_not_part_of_the_address();
     a_withdrawn_sender_writes_only_its_origin();
