@@ -345,7 +345,7 @@ aes67_raw_send_rtp(const uint8_t src_mac_addr[MACADDR_NUM_BYTES],
     packet->header.ip.total_length = htons(IP_HEADER_LENGTH + UDP_HEADER_LENGTH + rtp_packet_len);
     packet->header.ip.identification = 0;
     packet->header.ip.flags_fragment = htons(0x4000); // Don't fragment flag
-    packet->header.ip.ttl = 1;
+    packet->header.ip.ttl = AES67_RTP_MULTICAST_TTL;
     packet->header.ip.protocol = IP_PROTO_UDP;
     packet->header.ip.checksum = 0; // Set to 0 for checksum calculation
 

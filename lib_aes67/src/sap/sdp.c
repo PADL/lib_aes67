@@ -404,15 +404,27 @@ void aes67_sdp_set_encoding_name(aes67_sdp_t *sdp, const char *encoding_name) {
     }
 }
 
+// RFC 4566 Section 5.7: an IPv4 multicast connection address carries a TTL
+static int is_ipv4_multicast_p(const char *address) {
+    int first_octet = atoi(address);
+
+    return strchr(address, ':') == NULL && first_octet >= 224 &&
+           first_octet <= 239;
+}
+
 aes67_status_t
 aes67_sdp_to_string(const aes67_sdp_t *sdp, char *buffer, size_t buflen) {
     int res;
     int ip6Origin = strchr(sdp->session_origin, ':') != NULL;
     int ip6Address = strchr(sdp->address, ':') != NULL;
     char domainSuffix[64] = "";
+    char ttlSuffix[8] = "";
 
     if (sdp->ptp_domain != 0)
         snprintf(domainSuffix, sizeof(domainSuffix), ":%u", sdp->ptp_domain);
+
+    if (is_ipv4_multicast_p(sdp->address))
+        snprintf(ttlSuffix, sizeof(ttlSuffix), "/%u", AES67_RTP_MULTICAST_TTL);
 
     if (sdp->payload_type == 0) {
         res = snprintf(buffer, buflen,
@@ -425,7 +437,7 @@ aes67_sdp_to_string(const aes67_sdp_t *sdp, char *buffer, size_t buflen) {
                        "v=0\r\n"
                        "o=- %s %s IN %s %s\r\n"
                        "s=%s\r\n"
-                       "c=IN %s %s\r\n"
+                       "c=IN %s %s%s\r\n"
                        "t=0 0\r\n"
                        "a=keywds:XMOS\r\n"
                        "m=audio %s RTP/AVP %d\r\n"
@@ -439,6 +451,7 @@ aes67_sdp_to_string(const aes67_sdp_t *sdp, char *buffer, size_t buflen) {
                        ip6Origin ? "IP6" : "IP4", sdp->session_origin,
                        /* s= */ sdp->session_name,
                        /* c= */ ip6Address ? "IP6" : "IP4", sdp->address,
+                       ttlSuffix,
                        /* m= */ sdp->port, sdp->payload_type,
                        /* i= */ sdp->information,
                        /* a=rtpmap */ sdp->payload_type, sdp->sample_size,
