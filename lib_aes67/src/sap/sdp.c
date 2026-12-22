@@ -417,11 +417,6 @@ static unsigned sdp_connection_ttl(const aes67_sdp_t *sdp) {
     return aes67_multicast_ttl(group);
 }
 
-// RAVENNA's a=framecount: the frames in a packet
-static unsigned sdp_framecount(const aes67_sdp_t *sdp) {
-    return (unsigned)(sdp->packet_duration * sdp->sample_rate / 1000.0 + 0.5);
-}
-
 aes67_status_t
 aes67_sdp_to_string(const aes67_sdp_t *sdp, char *buffer, size_t buflen) {
     int res;
@@ -444,16 +439,12 @@ aes67_sdp_to_string(const aes67_sdp_t *sdp, char *buffer, size_t buflen) {
                        sdp->session_id, sdp->session_id,
                        ip6Origin ? "IP6" : "IP4", sdp->session_origin);
     } else {
-        // a=clock-domain at session level and on the media, a=sync-time (the
-        // mediaclk:direct offset) and a=framecount: RAVENNA Operating
-        // Principles Draft 1.0 Section 3.3.3
         res = snprintf(buffer, buflen,
                        "v=0\r\n"
                        "o=- %s %s IN %s %s\r\n"
                        "s=%s\r\n"
                        "c=IN %s %s%s\r\n"
                        "t=0 0\r\n"
-                       "a=clock-domain:PTPv2 %d\r\n"
                        "a=keywds:XMOS\r\n"
                        "m=audio %s RTP/AVP %d\r\n"
                        "i=%s\r\n"
@@ -461,26 +452,19 @@ aes67_sdp_to_string(const aes67_sdp_t *sdp, char *buffer, size_t buflen) {
                        "a=rtpmap:%d L%d/%d/%d\r\n"
                        "a=ptime:%f\r\n"
                        "a=ts-refclk:ptp=IEEE1588-2008:%s%s\r\n"
-                       "a=mediaclk:direct=%lu\r\n"
-                       "a=clock-domain:PTPv2 %d\r\n"
-                       "a=sync-time:%lu\r\n"
-                       "a=framecount:%u\r\n",
+                       "a=mediaclk:direct=%lu\r\n",
                        /* o= */ sdp->session_id, sdp->session_id,
                        ip6Origin ? "IP6" : "IP4", sdp->session_origin,
                        /* s= */ sdp->session_name,
                        /* c= */ ip6Address ? "IP6" : "IP4", sdp->address,
                        ttlSuffix,
-                       /* a=clock-domain */ sdp->ptp_domain,
                        /* m= */ sdp->port, sdp->payload_type,
                        /* i= */ sdp->information,
                        /* a=rtpmap */ sdp->payload_type, sdp->sample_size,
                        sdp->sample_rate, sdp->channel_count,
                        /* a=ptime */ sdp->packet_duration,
                        /* a=ts-refclk */ sdp->ptp_gmid, domainSuffix,
-                       /* a=mediaclk */ (unsigned long)sdp->clock_offset,
-                       /* a=clock-domain */ sdp->ptp_domain,
-                       /* a=sync-time */ (unsigned long)sdp->clock_offset,
-                       /* a=framecount */ sdp_framecount(sdp));
+                       /* a=mediaclk */ (unsigned long)sdp->clock_offset);
     }
 
     if (res >= buflen)
