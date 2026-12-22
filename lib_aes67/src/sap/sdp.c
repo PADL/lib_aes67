@@ -404,15 +404,33 @@ void aes67_sdp_set_encoding_name(aes67_sdp_t *sdp, const char *encoding_name) {
     }
 }
 
+// RFC 4566 Section 5.7: an IPv4 multicast connection address carries the
+// TTL its packets are sent with; 0 for any other
+static unsigned sdp_connection_ttl(const aes67_sdp_t *sdp) {
+    uint8_t group[4];
+
+    if (strchr(sdp->address, ':') != NULL ||
+        aes67_sdp_get_ipv4_address(sdp, group) != AES67_STATUS_OK ||
+        group[0] < 224 || group[0] > 239)
+        return 0;
+
+    return aes67_multicast_ttl(group);
+}
+
 aes67_status_t
 aes67_sdp_to_string(const aes67_sdp_t *sdp, char *buffer, size_t buflen) {
     int res;
     int ip6Origin = strchr(sdp->session_origin, ':') != NULL;
     int ip6Address = strchr(sdp->address, ':') != NULL;
     char domainSuffix[64] = "";
+    char ttlSuffix[8] = "";
+    unsigned ttl = sdp_connection_ttl(sdp);
 
     if (sdp->ptp_domain != 0)
         snprintf(domainSuffix, sizeof(domainSuffix), ":%u", sdp->ptp_domain);
+
+    if (ttl != 0)
+        snprintf(ttlSuffix, sizeof(ttlSuffix), "/%u", ttl);
 
     if (sdp->payload_type == 0) {
         res = snprintf(buffer, buflen,
@@ -425,7 +443,7 @@ aes67_sdp_to_string(const aes67_sdp_t *sdp, char *buffer, size_t buflen) {
                        "v=0\r\n"
                        "o=- %s %s IN %s %s\r\n"
                        "s=%s\r\n"
-                       "c=IN %s %s\r\n"
+                       "c=IN %s %s%s\r\n"
                        "t=0 0\r\n"
                        "a=keywds:XMOS\r\n"
                        "m=audio %s RTP/AVP %d\r\n"
@@ -439,6 +457,7 @@ aes67_sdp_to_string(const aes67_sdp_t *sdp, char *buffer, size_t buflen) {
                        ip6Origin ? "IP6" : "IP4", sdp->session_origin,
                        /* s= */ sdp->session_name,
                        /* c= */ ip6Address ? "IP6" : "IP4", sdp->address,
+                       ttlSuffix,
                        /* m= */ sdp->port, sdp->payload_type,
                        /* i= */ sdp->information,
                        /* a=rtpmap */ sdp->payload_type, sdp->sample_size,
