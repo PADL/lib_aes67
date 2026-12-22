@@ -404,12 +404,17 @@ void aes67_sdp_set_encoding_name(aes67_sdp_t *sdp, const char *encoding_name) {
     }
 }
 
-// RFC 4566 Section 5.7: an IPv4 multicast connection address carries a TTL
-static int is_ipv4_multicast_p(const char *address) {
-    int first_octet = atoi(address);
+// RFC 4566 Section 5.7: an IPv4 multicast connection address carries the
+// TTL its packets are sent with; 0 for any other
+static unsigned sdp_connection_ttl(const aes67_sdp_t *sdp) {
+    uint8_t group[4];
 
-    return strchr(address, ':') == NULL && first_octet >= 224 &&
-           first_octet <= 239;
+    if (strchr(sdp->address, ':') != NULL ||
+        aes67_sdp_get_ipv4_address(sdp, group) != AES67_STATUS_OK ||
+        group[0] < 224 || group[0] > 239)
+        return 0;
+
+    return aes67_multicast_ttl(group);
 }
 
 // RAVENNA's a=framecount: the frames in a packet
@@ -424,12 +429,13 @@ aes67_sdp_to_string(const aes67_sdp_t *sdp, char *buffer, size_t buflen) {
     int ip6Address = strchr(sdp->address, ':') != NULL;
     char domainSuffix[64] = "";
     char ttlSuffix[8] = "";
+    unsigned ttl = sdp_connection_ttl(sdp);
 
     if (sdp->ptp_domain != 0)
         snprintf(domainSuffix, sizeof(domainSuffix), ":%u", sdp->ptp_domain);
 
-    if (is_ipv4_multicast_p(sdp->address))
-        snprintf(ttlSuffix, sizeof(ttlSuffix), "/%u", AES67_RTP_MULTICAST_TTL);
+    if (ttl != 0)
+        snprintf(ttlSuffix, sizeof(ttlSuffix), "/%u", ttl);
 
     if (sdp->payload_type == 0) {
         res = snprintf(buffer, buflen,

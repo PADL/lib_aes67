@@ -119,8 +119,18 @@ static inline int popcount(uint32_t x) {
 #define AES67_VLAN_ID 0
 #endif
 
-// IP TTL of sent RTP packets, which the SDP's c= line states (RFC 4566 Section 5.7)
-#define AES67_RTP_MULTICAST_TTL 1
+// RTP's IP TTL, which the SDP's c= line states (RFC 4566 Section 5.7): 1 in the local network
+// control block 224.0.0.0/24, which is never forwarded (RFC 5771 Section 4), else 32
+#define AES67_LINK_LOCAL_MULTICAST_TTL 1
+#define AES67_MULTICAST_TTL 32
+
+#ifndef __XC__
+static inline uint8_t aes67_multicast_ttl(const uint8_t group[4]) {
+    if (group[0] == 224 && group[1] == 0 && group[2] == 0)
+        return AES67_LINK_LOCAL_MULTICAST_TTL;
+    return AES67_MULTICAST_TTL;
+}
+#endif
 
 #define NANOSECONDS_PER_SECOND (1000000000)
 #define MAX_REASONABLE_DELAY_NS (1000000000UL) // 1 second max delay

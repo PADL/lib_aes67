@@ -48,7 +48,7 @@ static void a_sender_sdp_carries_the_ravenna_attributes(void) {
         "v=0\r\n"
         "o=- 1234567890 1234567890 IN IP4 10.10.32.8\r\n"
         "s=Monitor Two : 1\r\n"
-        "c=IN IP4 239.69.1.2/1\r\n"
+        "c=IN IP4 239.69.1.2/32\r\n"
         "t=0 0\r\n"
         "a=clock-domain:PTPv2 0\r\n"
         "a=keywds:XMOS\r\n"
@@ -100,6 +100,27 @@ static void a_written_sdp_parses_back_and_rewrites_the_same(void) {
 
     EXPECT(aes67_sdp_to_string(&parsed, again, sizeof(again)) == AES67_STATUS_OK);
     EXPECT(strcmp(text, again) == 0);
+}
+
+static void the_ttl_follows_the_groups_scope(void) {
+    static const uint8_t local_control[4] = {224, 0, 0, 107};
+    static const uint8_t internetwork_control[4] = {224, 0, 1, 129};
+    static const uint8_t administered[4] = {239, 69, 1, 2};
+    aes67_sdp_t sdp;
+    char text[AES67_SDP_MAX_LEN];
+
+    // RFC 5771 Section 4: 224.0.0.0/24 is never forwarded
+    EXPECT(aes67_multicast_ttl(local_control) == 1);
+    EXPECT(aes67_multicast_ttl(internetwork_control) == 32);
+    EXPECT(aes67_multicast_ttl(administered) == 32);
+
+    make_sender(&sdp);
+    aes67_sdp_set_ipv4_address(&sdp, local_control);
+    EXPECT(aes67_sdp_to_string(&sdp, text, sizeof(text)) == AES67_STATUS_OK);
+    EXPECT_CONTAINS(text, "c=IN IP4 224.0.0.107/1\r\n");
+    aes67_sdp_set_ipv4_address(&sdp, internetwork_control);
+    EXPECT(aes67_sdp_to_string(&sdp, text, sizeof(text)) == AES67_STATUS_OK);
+    EXPECT_CONTAINS(text, "c=IN IP4 224.0.1.129/32\r\n");
 }
 
 static void a_unicast_or_ipv6_connection_has_no_ttl(void) {
@@ -181,6 +202,7 @@ static void the_longest_sender_sdp_fits_every_sdp_buffer(void) {
 int main(void) {
     a_sender_sdp_carries_the_ravenna_attributes();
     a_written_sdp_parses_back_and_rewrites_the_same();
+    the_ttl_follows_the_groups_scope();
     a_unicast_or_ipv6_connection_has_no_ttl();
     a_parsed_ttl_is_not_part_of_the_address();
     a_withdrawn_sender_writes_only_its_origin();
