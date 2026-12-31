@@ -1,0 +1,61 @@
+#!/bin/bash
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 PADL Software Pty Ltd. All rights reserved.
+#
+# Compiles the C++ core to assembly for XS2A, in lib_aes67/src/core/generated.
+# Run this after changing anything in core/ or external/. It needs clang 20 with
+# the XCore backend, its libc++ headers, and the XMOS tools (source SetEnv first)
+# for their C library headers.
+set -euo pipefail
+
+here=$(cd "$(dirname "$0")" && pwd)
+aes67=${STATUSBAR_AES67:-$here/../external/statusbar-aes67}
+core=${STATUSBAR_CORE:-$here/../external/statusbar-core}
+clang=${CLANG:-clang-20}
+llvm=${LLVM_PREFIX:-$(dirname "$(dirname "$(readlink -f "$(command -v "$clang")")")")}
+libc=${XMOS_LIBC:-$(dirname "$(dirname "$(command -v xcc)")")/target/include}
+out=${1:-$here/../lib_aes67/src/core/generated}
+
+# those that run for each packet are built for speed
+fast=(
+  "$here/aes67_stream.cpp"
+  "$aes67"/padl/aes67/aes67_depacketizer.cpp
+  "$aes67"/padl/rtp/rtp_{frame,header}.cpp
+)
+small=(
+  "$here/aes67_text.cpp"
+  "$here/libcxx.cpp"
+  "$aes67"/padl/sap/sap_packet.cpp
+  "$aes67"/padl/sdp/sdp_{error,parser}.cpp
+  "$core"/statusbar/buffer/buffer_error.cpp
+  "$core"/statusbar/ieee/ieee_ethernet.cpp
+  "$core"/statusbar/ip/ip_ipv4.cpp
+)
+
+# wchar_t is as in the XMOS C library. Nothing runs at exit, and the XMOS atexit()
+# traps on functions that xcc did not compile. See libcxx.cpp too.
+flags=(
+  -target xcore -std=c++23 -DNDEBUG
+  -fno-exceptions -fno-rtti -fno-c++-static-destructors -fno-threadsafe-statics
+  -Xclang -fwchar-type=int -Xclang -fno-signed-wchar
+  -nostdinc -include stdio.h -include time.h
+  -I"$here/shim" -isystem "$here/include"
+  -isystem "$llvm/include/c++/v1" -isystem "$("$clang" -print-resource-dir)/include" -isystem "$libc"
+  -I"$aes67" -I"$core"
+)
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+mkdir -p "$out"
+jobs=()
+compile() {
+  local name
+  name=$(basename "$2" .cpp)
+  "$clang" "${flags[@]}" "$1" -S "$2" -o "$tmp/$name.s"
+  python3 "$here/xs2a_asm.py" "$tmp/$name.s" "$tmp/$name.S"
+}
+for source in "${fast[@]}"; do compile -O2 "$source" & jobs+=($!); done
+for source in "${small[@]}"; do compile -Oz "$source" & jobs+=($!); done
+for job in "${jobs[@]}"; do wait "$job"; done
+rm -f "$out"/*.S
+cp "$tmp"/*.S "$out"

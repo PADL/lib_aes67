@@ -8,9 +8,13 @@
  */
 
 #include <stdint.h>
+#include <xccompat.h>
+#include <ethernet.h>
 #include <xtcp.h>
-#include <ptp.h>
 #include <quadflash.h>
+
+#include "aes67_core.h"
+#include "media_clock.h"
 
 // compile time preprocessor defines
 
@@ -23,6 +27,11 @@
 // AES67_METERING=1
 // enable metering API
 
+// AES67_LINK_OFFSET_US=N
+// how long after its own time a sample is heard, for packets of up to 1 ms; that of
+// longer packets is extended by the difference. it must exceed the packet time plus the
+// network's delay and jitter
+
 // NUM_AES67_RECEIVERS=N
 // number of AES67 receivers
 
@@ -34,7 +43,7 @@
 #endif
 
 #ifndef NUM_AES67_RECEIVERS
-#define NUM_AES67_RECEIVERS 2
+#define NUM_AES67_RECEIVERS 4
 #endif
 
 #ifndef AES67_MAX_CHANNELS_PER_SENDER
@@ -45,14 +54,22 @@
 #define NUM_AES67_SENDERS 2
 #endif
 
+#ifndef AES67_LINK_OFFSET_US
+#define AES67_LINK_OFFSET_US 3000
+#endif
+
+// Of the streams received; what a session description does not say is 1 ms. We send packets of
+// 1 ms, unless they would not fit in a frame.
+#define AES67_PACKET_TIME_MIN_US 250
+
 #ifndef AES67_NUM_MEDIA_OUTPUTS
 #define AES67_NUM_MEDIA_OUTPUTS                                                \
-    (AES67_MAX_CHANNELS_PER_SENDER * NUM_AES67_RECEIVERS)
+    (AES67_MAX_CHANNELS_PER_RECEIVER * NUM_AES67_RECEIVERS)
 #endif
 
 #ifndef AES67_NUM_MEDIA_INPUTS
 #define AES67_NUM_MEDIA_INPUTS                                                 \
-    (AES67_MAX_CHANNELS_PER_RECEIVER * NUM_AES67_SENDERS)
+    (AES67_MAX_CHANNELS_PER_SENDER * NUM_AES67_SENDERS)
 #endif
 
 typedef enum _aes67_status {
@@ -93,19 +110,6 @@ typedef enum _aes67_status {
     AES67_STATUS_UNKNOWN_ERROR = 0xff
 } aes67_status_t;
 
-typedef struct _aes67_media_clock_pid_coefficients {
-    uint16_t p_numerator;
-    uint16_t p_denominator;
-    uint16_t i_numerator;
-    uint16_t i_denominator;
-    uint16_t d_numerator;
-    uint16_t d_denominator;
-} aes67_media_clock_pid_coefficients_t;
-
-extern aes67_media_clock_pid_coefficients_t cs2100_pid_coefficients;
-extern aes67_media_clock_pid_coefficients_t cs2300_pid_coefficients;
-extern aes67_media_clock_pid_coefficients_t cs2600_pid_coefficients;
-
 #define AES67_TIME_SOURCE_INFO_PTP_LOCKED_FLAG 0x01
 
 typedef struct _aes67_time_source_info {
@@ -116,10 +120,10 @@ typedef struct _aes67_time_source_info {
 } aes67_time_source_info_t;
 
 typedef struct _aes67_media_clock_info {
-    uint32_t active;
-    uint32_t rate;
-    uint32_t lock_counter;
-    uint32_t unlock_counter;
+    uint32_t active;         // there is a PTP clock to follow
+    uint32_t rate;           // of receiver 0's stream if it has one, else that set
+    uint32_t lock_counter;   // times the word clock settled on the PTP clock
+    uint32_t unlock_counter; // and lost it
 } aes67_media_clock_info_t;
 
 #define AES67_SESSION_NAME_MAX 32
@@ -214,14 +218,6 @@ typedef struct _aes67_event_info {
     } u;
 } aes67_event_info_t;
 
-/*
- * aes67_manager() can run on any tile, usually the tile that is handling
- * non-realtime tasks such as UARTs.
- *
- * because of the use of shared memory, aes67_io_task() and the sender and
- * receiver tasks MUST run on the same tile for the stack to work.
- */
-
 typedef enum _aes67_sap_message_type {
     AES67_SAP_MESSAGE_ANNOUNCE = 0,
     AES67_SAP_MESSAGE_DELETE = 1
@@ -229,7 +225,7 @@ typedef enum _aes67_sap_message_type {
 
 #ifdef __XC__
 interface aes67_interface {
-    // receiver
+    // receiver: a session is received once it has been announced
     aes67_status_t subscribe(int16_t id, const char session_name[]);
     aes67_status_t unsubscribe(int16_t id, const char session_name[]);
 
@@ -261,70 +257,85 @@ interface aes67_interface {
     [[clears_notification]] aes67_event_info_t get_event_info();
 };
 
+/*
+ * Tasks. These are, with the tiles they may run on:
+ *
+ *  - aes67_manager(): any. SAP, SDP and multicast groups; what a host talks to.
+ *  - aes67_io_task(): that of the PLL reference port. PTP, the media clock and
+ *    the PLL reference.
+ *  - aes67_rtp_receiver(): that of aes67_io_task().
+ *  - aes67_rtp_sender(): any.
+ *
+ * The task that sees the word clock which the PLL makes, on the tile of the receiver and
+ * on that of the sender, calls aes67_media_clock_edge() at each edge of it, whether there
+ * are streams or not. Then it reads or writes the samples of that edge's frame.
+ */
+
+// between aes67_manager() and aes67_io_task()
+interface aes67_media_control_if {
+    void start_receiver(int32_t id, const aes67_core_session_t &session);
+    void stop_receiver(int32_t id);
+    void start_sender(int32_t id, const aes67_core_session_t &session);
+    void stop_sender(int32_t id);
+    // aes67_stream_state_t
+    uint8_t get_receiver_state(int32_t id);
+    uint8_t get_sender_state(int32_t id);
+    void set_sample_rate(uint32_t rate);
+    aes67_media_clock_info_t get_media_clock_info(void);
+    aes67_time_source_info_t get_time_source_info(void);
+};
+
+// between aes67_rtp_sender() and aes67_io_task()
+interface aes67_sender_control_if {
+    // returns the server's timer
+    uint32_t get_clock(aes67_clock_map_t &map);
+    // false if it is still `version`; the session's sample rate is 0 if there is none
+    int32_t get_session(int32_t id, uint32_t &version, aes67_core_session_t &session);
+};
+
 [[combinable]] void
 aes67_manager(server interface aes67_interface i_aes67[num_aes67_clients],
               size_t num_aes67_clients,
               client xtcp_if i_xtcp,
-              chanend media_control,
+              client interface ethernet_cfg_if i_eth_cfg,
+              client interface aes67_media_control_if i_media,
               fl_QSPIPorts &?qspi_ports); // only required for fast connect
 
 #define AES67_FLAG_PTP_SLAVE_ONLY 0x01
-#define AES67_FLAG_RTP_ETH_HP 0x02
 
-void aes67_io_task(chanend buf_ctl[num_buf_ctl],
-                   uint32_t num_buf_ctl,
+// p_fs outputs the reference for the PLL that makes the word clock: 960 Hz, or 882 Hz for
+// multiples of 44.1 kHz
+void aes67_io_task(server interface aes67_media_control_if i_media,
+                   server interface aes67_sender_control_if ?i_sender,
                    out buffered port:32 p_fs,
-                   REFERENCE_PARAM(const aes67_media_clock_pid_coefficients_t, pid_coefficients),
-                   chanend media_control,
                    client interface ethernet_cfg_if i_eth_cfg,
                    client xtcp_if i_xtcp,
                    uint32_t flags);
 
 // depacketizer
-void aes67_rtp_receiver(CLIENT_INTERFACE(xtcp_if, i_xtcp), chanend buf_ctl,
-                        streaming chanend ?c_eth_rx_hp);
-#endif // __XC__
-
-// returns the number of samples written, does not zero unused samples
-size_t
-aes67_get_receiver_samples(int32_t id,
-                           ARRAY_OF_SIZE(uint32_t, samples, len),
-                           size_t len,
-                           uint32_t local_timestamp);
-
-#if !AES67_METERING
-// returns the number of samples written, does not zero unused samples
-size_t
-aes67_get_all_receiver_samples(ARRAY_OF_SIZE(uint32_t, samples, len),
-                               size_t len,
-                               uint32_t local_timestamp);
-#endif
-
-uint32_t
-aes67_get_receiver_sample(int32_t id,
-                          uint32_t ch,
-                          uint32_t local_timestamp);
+void aes67_rtp_receiver(streaming chanend c_eth_rx_hp);
 
 // packetizer
+void aes67_rtp_sender(client interface aes67_sender_control_if i_control,
+                      client interface ethernet_cfg_if i_eth_cfg,
+                      streaming chanend c_eth_tx_hp);
+#endif // __XC__
+
 #ifdef __XC__
-void aes67_rtp_sender(CLIENT_INTERFACE(xtcp_if, i_xtcp),
-                      CLIENT_INTERFACE(ethernet_cfg_if?, i_eth_cfg),
-                      chanend data_ready,
-                      streaming chanend ?c_eth_tx_hp);
+extern "C" {
 #endif
 
-// call this before sending any samples
-void aes67_init_sender_buffers(void);
+// Call this at each word clock edge, with the tile's timer then. The clock is
+// recovered from these, so this is needed even if there are no streams; it should not be
+// called if the word clock is not made by the PLL that follows p_fs.
+void aes67_media_clock_edge(uint32_t local_ts);
 
-// submit up to a complete packet's worth of samples
-// can call multiple times to fill buffer
-// samples should be ordered by channel first, then frame
-unsafe void
-aes67_submit_sender_samples(chanend media,
-                            int32_t id,
-                            uint32_t *unsafe samples,
-                            size_t len,
-                            uint32_t timestamp);
+// Reads a receiver's samples for the latest edge, zeroing those it does not have. They
+// are left justified. Returns the number of channels the stream has.
+size_t aes67_get_receiver_samples(int32_t id, AES67_PTR(int32_t) samples, size_t len);
+
+// Submits a sender's samples for the latest edge, one for each channel.
+void aes67_submit_sender_samples(int32_t id, AES67_PTR(const int32_t) samples, size_t len);
 
 #if AES67_METERING
 enum aes67_meter_type_t {
@@ -333,5 +344,10 @@ enum aes67_meter_type_t {
 };
 
 void aes67_meter_init(enum aes67_meter_type_t type);
+// the peak since the last call
 int aes67_meter_get(enum aes67_meter_type_t type, size_t index, REFERENCE_PARAM(int32_t, peak));
+#endif
+
+#ifdef __XC__
+}
 #endif

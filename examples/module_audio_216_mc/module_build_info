@@ -1,0 +1,7 @@
+VERSION = 0.1.0
+
+DEPENDENT_MODULES = lib_aes67(>=0.1.0) lib_ethernet(>=4.1.0) lib_gpio(>=2.2.0) lib_i2c(>=6.1.1) lib_logging(>=3.1.1) lib_otpinfo(>=2.1.0) lib_xassert(>=4.1.0)
+
+EXPORT_INCLUDE_DIRS = src
+SOURCE_DIRS = src
+INCLUDE_DIRS = src

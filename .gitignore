@@ -3,3 +3,5 @@
 .dirstamp
 .libs/
 .*.sw?
+.build*/
+bin/
