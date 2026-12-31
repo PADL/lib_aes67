@@ -1,215 +1,123 @@
-// Copyright (c) 2011-2017, XMOS Ltd, All rights reserved
-// Copyright (c) 2025, PADL Software Pty Ltd, All rights reserved
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 PADL Software Pty Ltd. All rights reserved.
 
 #pragma once
 
-#include <xccompat.h>
-#include "ethernet.h"
-#include "xtcp.h"
-
-/** This type represents a timestamp in the gPTP clock domain with respect to
- *the epoch.
+/*
+ * An IEEE 1588-2008 ordinary clock with the end-to-end delay mechanism, over UDP: the
+ * parts that AES67's media profile needs. It has no hardware clock to steer, but keeps
+ * the relation of PTP time to the tile's timer.
  *
- **/
-typedef struct ptp_timestamp {
-    uint32_t seconds[2];  /*!< The integer portion of the timestamp in units
-                                 of seconds */
-    uint32_t nanoseconds; /*!< The fractional portion of the timestamp in
-                                 units of nanoseconds. */
-} ptp_timestamp;
-
-/**
- *  The ptp_ts field stores the seconds and nanoseconds fields separately
- *  so the nanoseconds field is always in the range 0-999999999
+ * This is C, with neither ports nor sockets, so that it can be tested on a host. All
+ * timestamps passed to it are of the same timer, of 100 MHz.
  */
-struct ptp_time_info {
-    uint32_t local_ts; /*!< A local timestamp based on the 100MHz
-                                xCORE reference clock */
-    ptp_timestamp ptp_ts;  /*!< A PTP timestamp in the gPTP clock domain
-                             that matches the local timestamp */
 
-    int ptp_adjust;     /*!< The adjustment required to convert from
-                             local time to PTP time */
-    int inv_ptp_adjust; /*!< The adjustment required to convert from
-                                  PTP time to local time */
-};
+#include <stddef.h>
+#include <stdint.h>
 
-/** This type is used to relate local xCORE time with gPTP time.
- *  It can be retrieved from the PTP server using the ptp_get_time_info()
- *  function.
- **/
-typedef struct ptp_time_info ptp_time_info;
+#include "media_clock.h"
 
-/**
- *  The time stored in the PTP low and high words is the PTP time in
- *  nanoseconds.
- */
-struct ptp_time_info_mod64 {
-    uint32_t local_ts;
-    uint32_t ptp_ts_hi;
-    uint32_t ptp_ts_lo;
-    int ptp_adjust;
-    int inv_ptp_adjust;
-};
-
-/** This structure is used to relate local xCORE time with the least
- *  significant 64 bits of gPTP time. The 64 bits of time is the PTP
- *  time in nanoseconds from the epoch.
- *
- *  It can be retrieved from the PTP server using the ptp_get_time_info_mod64()
- *  function.
- **/
-typedef struct ptp_time_info_mod64 ptp_time_info_mod64;
-
-/** The type of a PTP server. Can be passed into the ptp_server() function.
- **/
-enum ptp_server_type {
-    PTP_GRANDMASTER_CAPABLE, /*!< The port is capable of being both PTP
-                                Grandmaster and Slave role */
-    PTP_SLAVE_ONLY           /*!< The port is capable of PTP Slave role only */
-};
-
-/** Retrieve time information from the PTP server
- *
- *  This function gets an up-to-date structure of type `ptp_time_info` to use
- *  to convert local time to PTP time.
- *
- *  \param ptp_server chanend connected to the ptp_server
- *  \param info       structure to be filled with time information
- *
- **/
-void ptp_get_time_info(chanend ptp_server,
-                       REFERENCE_PARAM(ptp_time_info, info));
-
-/** Retrieve time information from the PTP server
- *
- *  This function gets an up-to-date structure of type `ptp_time_info_mod64`
- *  to use to convert local time to PTP time (modulo 64 bits).
- *
- *  \param ptp_server chanend connected to the ptp_server
- *  \param info       structure to be filled with time information
- *
- **/
-void ptp_get_time_info_mod64(NULLABLE_RESOURCE(chanend, ptp_server),
-                             REFERENCE_PARAM(ptp_time_info_mod64, info));
-
-// Asynchronous PTP client functions
-// --------------------------------
-
-/** This function requests a `ptp_time_info` structure from the
-    PTP server. This is an asynchronous call so needs to be completed
-    later with a call to ptp_get_requested_time_info().
-
-    \param ptp_server chanend connecting to the ptp server
-
- **/
-void ptp_request_time_info(chanend ptp_server);
-
-/** This function receives a `ptp_time_info` structure from the
-    PTP server. This completes an asynchronous transaction initiated with a call
-    to ptp_request_time_info(). The function can be placed in a select case
-    which will activate when the PTP server is ready to send.
-
-    \param ptp_server      chanend connecting to the PTP server
-    \param info            a reference parameter to be filled with the time
-                           information structure
-**/
 #ifdef __XC__
-#pragma select handler
+extern "C" {
 #endif
-void ptp_get_requested_time_info(chanend ptp_server,
-                                 REFERENCE_PARAM(ptp_time_info, info));
 
-/** This function requests a `ptp_time_info_mod64` structure from the
-    PTP server. This is an asynchronous call so needs to be completed
-    later with a call to ptp_get_requested_time_info_mod64().
+#define PTP_DOMAIN 0
+#define PTP_EVENT_PORT 319
+#define PTP_GENERAL_PORT 320
+#define PTP_MULTICAST_ADDR {224, 0, 1, 129}
 
-    \param ptp_server chanend connecting to the PTP server
+#define PTP_MESSAGE_MAX 64  // of those sent; the TLVs of others are not needed
 
- **/
-void ptp_request_time_info_mod64(chanend ptp_server);
+typedef enum _ptp_state {
+    PTP_LISTENING,          // for a master
+    PTP_MASTER,
+    PTP_SLAVE
+} ptp_state_t;
 
-/** This function receives a `ptp_time_info_mod64` structure from the
-    PTP server. This completes an asynchronous transaction initiated with a call
-    to ptp_request_time_info_mod64().
-    The function can be placed in a select case
-    which will activate when the PTP server is ready to send.
+typedef struct _ptp_message {
+    uint32_t is_event;      // report the time it was sent with ptp_sent()
+    uint32_t length;
+    uint8_t data[PTP_MESSAGE_MAX];
+} ptp_message_t;
 
-    \param ptp_server      chanend connecting to the PTP server
-    \param info            a reference parameter to be filled with the time
-                           information structure
-**/
+// PTP time is in nanoseconds since the epoch
+typedef struct _ptp_clock {
+    ptp_state_t state;
+    uint32_t is_slave_only;
+    uint32_t state_since;
+    uint8_t port_id[10];
+
+    // PTP time at a time of the timer
+    uint32_t reference_ts;
+    int32_t adjust;                 // rate of PTP time to that of the timer, less one, Q30
+    uint64_t reference;
+
+    // the best master, or ourselves
+    uint8_t master_port_id[10];
+    uint8_t master_rank[14];        // from its Announce, lower is better
+    uint32_t announce_ts;
+    uint32_t announce_timeout;
+
+    // from Sync and Follow_Up, which may arrive in either order
+    uint32_t sync_ts;
+    uint32_t has_sync;
+    uint32_t has_follow_up;
+    uint32_t sync_sequence;
+    int64_t sync_correction;
+    uint64_t sync_origin;
+
+    // rate
+    uint32_t has_previous;
+    uint32_t has_adjust;
+    uint32_t previous_ts;
+    uint64_t previous;
+    uint32_t is_locked;
+    uint32_t stable_count;
+    uint32_t unstable_count;
+    uint32_t last_sync_ts;
+
+    // path delay, ns
+    uint32_t has_delay;
+    uint32_t delay;
+    uint32_t reference_delay;       // which the reference includes
+    uint32_t delay_request_ts;
+    uint32_t delay_request_interval;
+    uint32_t has_delay_request;     // sent, and its time known
+
+    // sending
+    uint32_t sent_type;             // of the event message whose time is awaited
+    uint32_t follow_up_ts;
+    uint32_t has_to_follow_up;
+    uint32_t announced_ts;
+    uint32_t synced_ts;
+    uint32_t requested_ts;
+    uint16_t announce_sequence;
+    uint16_t synced_sequence;
+    uint16_t request_sequence;
+    uint8_t has_to_respond;         // to a Delay_Req
+    uint8_t reserved;
+    uint32_t request_ts;
+    uint8_t request[34];            // its header
+} ptp_clock_t;
+
+void ptp_init(AES67_PTR(ptp_clock_t) ptp, AES67_PTR(const uint8_t) mac_addr,
+              int32_t is_slave_only, uint32_t now);
+// the network has changed
+void ptp_restart(AES67_PTR(ptp_clock_t) ptp, uint32_t now);
+
+void ptp_receive(AES67_PTR(ptp_clock_t) ptp, AES67_PTR(const uint8_t) data, uint32_t length,
+                 uint32_t ts);
+// True if there is a message to send. Call this at least every millisecond or so, until
+// there is not.
+int32_t ptp_poll(AES67_PTR(ptp_clock_t) ptp, uint32_t now, AES67_PTR(ptp_message_t) message);
+void ptp_sent(AES67_PTR(ptp_clock_t) ptp, uint32_t ts);
+
+// True if there is a PTP time to follow: that of a master to which we are locked, or were,
+// or our own if there is no other.
+int32_t ptp_is_valid(AES67_PTR(const ptp_clock_t) ptp, uint32_t now);
+void ptp_get_reference(AES67_PTR(const ptp_clock_t) ptp, AES67_PTR(aes67_ptp_reference_t) reference);
+void ptp_get_grandmaster(AES67_PTR(const ptp_clock_t) ptp, AES67_PTR(uint8_t) id);
+
 #ifdef __XC__
-#pragma select handler
+}
 #endif
-void ptp_get_requested_time_info_mod64(chanend ptp_server,
-                                       REFERENCE_PARAM(ptp_time_info_mod64,
-                                                       info));
-
-/** Convert a timestamp from the local xCORE timer to PTP time.
- *
- *  This function takes a 32-bit timestamp taken from an xCORE timer and
- *  converts it to PTP time.
- *
- *  \param ptp_ts         the PTP timestamp structure to be filled with the
- *                        converted time
- *  \param local_ts       the local timestamp to be converted
- *  \param info           a time information structure retrieved from the PTP
- *                        server
- **/
-void local_timestamp_to_ptp(REFERENCE_PARAM(ptp_timestamp, ptp_ts),
-                            uint32_t local_ts,
-                            REFERENCE_PARAM(ptp_time_info, info));
-
-/** Convert a timestamp from the local xCORE timer to the least significant
- *  32 bits of PTP time.
- *
- *  This function takes a 32-bit timestamp taken from an xCORE timer and
- *  converts it to the least significant 32 bits of global PTP time.
- *
- *  \param local_ts       the local timestamp to be converted
- *  \param info           a time information structure retrieved from the PTP
- *                        server
- *  \returns              the least significant 32-bits of PTP time in
- *                        nanoseconds
- **/
-uint32_t local_timestamp_to_ptp_mod32(uint32_t local_ts,
-                                      REFERENCE_PARAM(ptp_time_info_mod64,
-                                                      info));
-
-/** Convert a PTP timestamp to a local xCORE timestamp.
- *
- *  This function takes a PTP timestamp and converts it to a local
- *  32-bit timestamp that is related to the xCORE timer.
- *
- *  \param ts             the PTP timestamp to convert
- *  \param info           a time information structure retrieved from the PTP
- *                        server.
- *  \returns              the local timestamp
- **/
-uint32_t ptp_timestamp_to_local(REFERENCE_PARAM(ptp_timestamp, ts),
-                                REFERENCE_PARAM(ptp_time_info, info));
-
-/** Convert a PTP timestamp to a local xCORE timestamp.
- *
- *  This function takes a PTP timestamp and converts it to a local
- *  32-bit timestamp that is related to the xCORE timer.
- *
- *  \param ts             the least significant 32 bits of a PTP timestamp to
- *convert \param info           a time information structure retrieved from the
- *PTP server. \returns              the local timestamp
- **/
-uint32_t ptp_mod32_timestamp_to_local(uint32_t ts,
-                                      REFERENCE_PARAM(ptp_time_info_mod64,
-                                                      info));
-
-/** Calculate an offset to a PTP timestamp.
- *
- *  This function adds and offset to a timestamp.
- *
- *  \param ptp_timestamp the timestamp to be offset; this argument is modified
- *                       by adding the offset
- *  \param offset        the offset to add in nanoseconds
- *
- */
-void ptp_timestamp_offset(REFERENCE_PARAM(ptp_timestamp, ts), int offset);

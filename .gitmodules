@@ -1,0 +1,6 @@
+[submodule "external/statusbar-core"]
+	path = external/statusbar-core
+	url = https://github.com/PADL/statusbar-core.git
+[submodule "external/statusbar-aes67"]
+	path = external/statusbar-aes67
+	url = https://github.com/PADL/statusbar-aes67.git
