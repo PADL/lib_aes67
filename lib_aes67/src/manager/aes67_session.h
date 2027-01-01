@@ -81,6 +81,7 @@ typedef struct _aes67_fast_connect_image {
 
 void aes67_fast_connect_save(AES67_PTR(const aes67_receiver_slot_t) slots, uint32_t link_offset_us,
                              AES67_PTR(aes67_fast_connect_image_t) image);
+void aes67_fast_connect_set_link_offset(AES67_PTR(aes67_fast_connect_image_t) image, uint32_t link_offset_us);
 // false if there is no image, or it is damaged
 int32_t aes67_fast_connect_is_valid(AES67_PTR(const aes67_fast_connect_image_t) image);
 
