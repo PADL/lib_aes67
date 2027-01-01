@@ -199,6 +199,20 @@ static void test_follow(const char *name, double jitter, double residence, int t
           nodes[1].sent[1]);
 }
 
+// Ours is valid once it has settled, and remains so for longer than the timer takes to wrap
+static void test_master_alone(void) {
+    reset(3);
+    add_node(10, 1000, 0);
+    run(10);
+    for (int i = 0; i < 1000; i++) {
+        run(0.1);
+        if (nodes[0].ptp.state != PTP_MASTER || !ptp_is_valid(&nodes[0].ptp, timer_at(&nodes[0], now_ns))) {
+            CHECK(0, "master is not valid after %.1f s", now_ns / 1e9);
+            return;
+        }
+    }
+}
+
 static void test_masters(void) {
     uint8_t id[8];
 
@@ -326,6 +340,7 @@ int main(void) {
     test_follow("transparent switch", 0, 50000, 1, 0, 0, 0, 200);
     test_follow("transparent, one step", 0, 50000, 1, 1, 0, 0, 200);
     test_follow("one in ten lost", 0, 0, 0, 0, 0, 0.1, 100);
+    test_master_alone();
     test_masters();
     test_foreign();
     printf("%d failures\n", failures);
