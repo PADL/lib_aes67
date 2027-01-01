@@ -53,10 +53,9 @@ advance(ptp_clock_t *ptp, uint32_t now) {
 void
 ptp_init(ptp_clock_t *ptp, const uint8_t *mac_addr, int32_t is_follower_only, uint32_t now) {
     padl::ptp::ClockConfig config{.is_follower_only = is_follower_only != 0, .is_ptp_timescale = true};
-    std::array<uint8_t, 6> address;
 
-    std::copy_n(mac_addr, address.size(), address.begin());
-    config.identity = padl::ptp::make_clock_identity(address);
+    config.identity = padl::ptp::ClockIdentity::from_eui48(
+        {mac_addr[0], mac_addr[1], mac_addr[2], mac_addr[3], mac_addr[4], mac_addr[5]});
     std::memset(ptp, 0, sizeof(*ptp));
     ptp->last_ts = now;
     std::construct_at(reinterpret_cast<Clock *>(ptp->storage), config, 0);
@@ -116,5 +115,5 @@ ptp_get_reference(const ptp_clock_t *ptp, aes67_ptp_reference_t *reference) {
 
 void
 ptp_get_grandmaster(const ptp_clock_t *ptp, uint8_t *id) {
-    std::ranges::copy(clock_of(ptp).grandmaster(), id);
+    std::ranges::copy(clock_of(ptp).grandmaster().span(), id);
 }

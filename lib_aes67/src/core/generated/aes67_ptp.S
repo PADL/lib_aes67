@@ -7,12 +7,15 @@
 	.cc_top ptp_init.function,ptp_init
 	.p2align 2
 ptp_init:
-	ENTSP_lu6 16
-	stw r4, sp[15]
-	stw r5, sp[14]
-	stw r6, sp[13]
-	stw r7, sp[12]
-	mov r4, r3
+	ENTSP_lu6 20
+	stw r4, sp[18]
+	stw r5, sp[17]
+	stw r6, sp[16]
+	stw r7, sp[15]
+	stw r8, sp[14]
+	stw r9, sp[13]
+	stw r10, sp[12]
+	stw r3, sp[1]
 	mov r5, r0
 	ldc r6, 0
 	stw r6, sp[5]
@@ -40,40 +43,94 @@ ptp_init:
 	stw r6, sp[10]
 	stw r6, sp[9]
 	ldc r0, 28
-	mkmsk r2, 1
-	st8 r2, r7[r0]
+	mkmsk r4, 1
+	st8 r4, r7[r0]
+	ld8u r3, r1[r6]
+	ld8u r11, r1[r4]
+	ldc r0, 2
+	ld8u r8, r1[r0]
+	mkmsk r0, 2
+	ld8u r10, r1[r0]
 	ldc r0, 4
-	ld8u r0, r1[r0]
-	ldc r2, 5
-	ld8u r2, r1[r2]
-	shl r2, r2, 8
-	or r0, r2, r0
-	ldaw r2, sp[3]
-	st16 r0, r2[r6]
-	mov r0, r1
-	bl __misaligned_load
-	stw r0, sp[2]
+	ld8u r2, r1[r0]
+	ldc r9, 5
+	ld8u r0, r1[r9]
 	ldaw r1, sp[2]
+	st8 r3, r1[r6]
+	or r3, r1, r4
+	st8 r11, r3[r6]
+	ldc r3, 2
+	or r3, r1, r3
+	st8 r8, r3[r6]
+	mkmsk r3, 2
+	or r3, r1, r3
+	st8 r10, r3[r6]
+	ldc r3, 4
+	st8 r2, r1[r3]
+	st8 r0, r1[r9]
 	mov r0, r7
-	bl _ZN4padl3ptp19make_clock_identityERKNSt3__15arrayIhLj6EEE
-	ldc r2, 880
+	bl _ZN9statusbar3tsn13ClockIdentity10from_eui48ERKNS_4ieee5Eui48E
+	ldc r2, 912
 	mov r0, r5
 	mov r1, r6
 	bl memset
-	stw r4, r5[1]
+	ldw r0, sp[1]
+	stw r0, r5[1]
 	ldaw r0, r5[4]
-	stw r6, sp[1]
-	ldaw r2, sp[1]
+	stw r6, sp[2]
+	ldaw r2, sp[2]
 	mov r1, r7
 	bl _ZNSt3__112construct_atB8nn200100IN4padl3ptp13OrdinaryClockINS2_18AveragingEstimatorEEEJRNS2_11ClockConfigEiEPS5_EEPT_SA_DpOT0_
-	ldw r7, sp[12]
-	ldw r6, sp[13]
-	ldw r5, sp[14]
-	ldw r4, sp[15]
-	retsp 16
+	ldw r10, sp[12]
+	ldw r9, sp[13]
+	ldw r8, sp[14]
+	ldw r7, sp[15]
+	ldw r6, sp[16]
+	ldw r5, sp[17]
+	ldw r4, sp[18]
+	retsp 20
 	.cc_bottom ptp_init.function
 .Lfunc_end0:
 	.size	ptp_init, .Lfunc_end0-ptp_init
+
+	.weak	_ZN9statusbar3tsn13ClockIdentity10from_eui48ERKNS_4ieee5Eui48E
+	.p2align	1
+	.type	_ZN9statusbar3tsn13ClockIdentity10from_eui48ERKNS_4ieee5Eui48E,@function
+	.cc_top _ZN9statusbar3tsn13ClockIdentity10from_eui48ERKNS_4ieee5Eui48E.function,_ZN9statusbar3tsn13ClockIdentity10from_eui48ERKNS_4ieee5Eui48E
+	.p2align 2
+_ZN9statusbar3tsn13ClockIdentity10from_eui48ERKNS_4ieee5Eui48E:
+	ENTSP_lu6 10
+	stw r4, sp[8]
+	stw r5, sp[7]
+	stw r6, sp[6]
+	ldc r2, 0
+	ld8u r11, r1[r2]
+	mkmsk r2, 1
+	ld8u r2, r1[r2]
+	ldc r3, 2
+	ld8u r3, r1[r3]
+	mkmsk r4, 2
+	ld8u r4, r1[r4]
+	ldc r5, 4
+	ld8u r5, r1[r5]
+	ldc r6, 5
+	ld8u r1, r1[r6]
+	stw r1, sp[5]
+	stw r5, sp[4]
+	stw r4, sp[3]
+	ldc r1, 254
+	stw r1, sp[2]
+	mkmsk r1, 8
+	stw r1, sp[1]
+	mov r1, r11
+	bl _ZN9statusbar3tsn13ClockIdentityC2Ehhhhhhhh
+	ldw r6, sp[6]
+	ldw r5, sp[7]
+	ldw r4, sp[8]
+	retsp 10
+	.cc_bottom _ZN9statusbar3tsn13ClockIdentity10from_eui48ERKNS_4ieee5Eui48E.function
+.Lfunc_end1:
+	.size	_ZN9statusbar3tsn13ClockIdentity10from_eui48ERKNS_4ieee5Eui48E, .Lfunc_end1-_ZN9statusbar3tsn13ClockIdentity10from_eui48ERKNS_4ieee5Eui48E
 
 	.weak	_ZNSt3__112construct_atB8nn200100IN4padl3ptp13OrdinaryClockINS2_18AveragingEstimatorEEEJRNS2_11ClockConfigEiEPS5_EEPT_SA_DpOT0_
 	.p2align	1
@@ -91,8 +148,8 @@ _ZNSt3__112construct_atB8nn200100IN4padl3ptp13OrdinaryClockINS2_18AveragingEstim
 	ldw r4, sp[1]
 	retsp 2
 	.cc_bottom _ZNSt3__112construct_atB8nn200100IN4padl3ptp13OrdinaryClockINS2_18AveragingEstimatorEEEJRNS2_11ClockConfigEiEPS5_EEPT_SA_DpOT0_.function
-.Lfunc_end1:
-	.size	_ZNSt3__112construct_atB8nn200100IN4padl3ptp13OrdinaryClockINS2_18AveragingEstimatorEEEJRNS2_11ClockConfigEiEPS5_EEPT_SA_DpOT0_, .Lfunc_end1-_ZNSt3__112construct_atB8nn200100IN4padl3ptp13OrdinaryClockINS2_18AveragingEstimatorEEEJRNS2_11ClockConfigEiEPS5_EEPT_SA_DpOT0_
+.Lfunc_end2:
+	.size	_ZNSt3__112construct_atB8nn200100IN4padl3ptp13OrdinaryClockINS2_18AveragingEstimatorEEEJRNS2_11ClockConfigEiEPS5_EEPT_SA_DpOT0_, .Lfunc_end2-_ZNSt3__112construct_atB8nn200100IN4padl3ptp13OrdinaryClockINS2_18AveragingEstimatorEEEJRNS2_11ClockConfigEiEPS5_EEPT_SA_DpOT0_
 
 	.globl	ptp_configure
 	.p2align	1
@@ -131,8 +188,8 @@ ptp_configure:
 	ldw r4, sp[5]
 	retsp 6
 	.cc_bottom ptp_configure.function
-.Lfunc_end2:
-	.size	ptp_configure, .Lfunc_end2-ptp_configure
+.Lfunc_end3:
+	.size	ptp_configure, .Lfunc_end3-ptp_configure
 
 	.globl	ptp_restart
 	.p2align	1
@@ -160,8 +217,8 @@ ptp_restart:
 	ldw r4, sp[2]
 	retsp 4
 	.cc_bottom ptp_restart.function
-.Lfunc_end3:
-	.size	ptp_restart, .Lfunc_end3-ptp_restart
+.Lfunc_end4:
+	.size	ptp_restart, .Lfunc_end4-ptp_restart
 
 	.globl	ptp_receive
 	.p2align	1
@@ -187,8 +244,8 @@ ptp_receive:
 	ldw r4, sp[3]
 	retsp 4
 	.cc_bottom ptp_receive.function
-.Lfunc_end4:
-	.size	ptp_receive, .Lfunc_end4-ptp_receive
+.Lfunc_end5:
+	.size	ptp_receive, .Lfunc_end5-ptp_receive
 
 	.globl	ptp_poll
 	.p2align	1
@@ -218,7 +275,7 @@ ptp_poll:
 	ldc r0, 72
 	ld8u r0, r5[r0]
 	eq r0, r0, 1
-	bf r0, .LBB5_1
+	bf r0, .LBB6_1
 	ldc r0, 68
 	ld8u r0, r5[r0]
 	stw r0, r4[0]
@@ -229,17 +286,17 @@ ptp_poll:
 	mov r1, r5
 	bl __memcpy_4
 	mkmsk r0, 1
-	bu .LBB5_3
-.LBB5_1:
+	bu .LBB6_3
+.LBB6_1:
 	ldc r0, 0
-.LBB5_3:
+.LBB6_3:
 	ldw r6, sp[20]
 	ldw r5, sp[21]
 	ldw r4, sp[22]
 	retsp 24
 	.cc_bottom ptp_poll.function
-.Lfunc_end5:
-	.size	ptp_poll, .Lfunc_end5-ptp_poll
+.Lfunc_end6:
+	.size	ptp_poll, .Lfunc_end6-ptp_poll
 
 	.globl	ptp_sent
 	.p2align	1
@@ -260,8 +317,8 @@ ptp_sent:
 	bl _ZN4padl3ptp13OrdinaryClockINS0_18AveragingEstimatorEE4sentEx
 	retsp 2
 	.cc_bottom ptp_sent.function
-.Lfunc_end6:
-	.size	ptp_sent, .Lfunc_end6-ptp_sent
+.Lfunc_end7:
+	.size	ptp_sent, .Lfunc_end7-ptp_sent
 
 	.globl	ptp_is_valid
 	.p2align	1
@@ -282,8 +339,8 @@ ptp_is_valid:
 	ldw r4, sp[7]
 	retsp 8
 	.cc_bottom ptp_is_valid.function
-.Lfunc_end7:
-	.size	ptp_is_valid, .Lfunc_end7-ptp_is_valid
+.Lfunc_end8:
+	.size	ptp_is_valid, .Lfunc_end8-ptp_is_valid
 
 	.globl	ptp_get_reference
 	.p2align	1
@@ -318,9 +375,9 @@ ptp_get_reference:
 	ldc r2, 20
 	ld8u r0, r6[r2]
 	mov r1, r6
-	bt r0, .LBB8_2
+	bt r0, .LBB9_2
 	ldaw r1, sp[1]
-.LBB8_2:
+.LBB9_2:
 	ldaw r9, sp[12]
 	mov r0, r9
 	bl __memcpy_4
@@ -366,8 +423,8 @@ ptp_get_reference:
 	ldw r4, sp[23]
 	retsp 24
 	.cc_bottom ptp_get_reference.function
-.Lfunc_end8:
-	.size	ptp_get_reference, .Lfunc_end8-ptp_get_reference
+.Lfunc_end9:
+	.size	ptp_get_reference, .Lfunc_end9-ptp_get_reference
 
 	.weak	_ZNK4padl3ptp7TimeMap2atEx
 	.p2align	1
@@ -396,8 +453,8 @@ _ZNK4padl3ptp7TimeMap2atEx:
 	ldw r4, sp[3]
 	retsp 4
 	.cc_bottom _ZNK4padl3ptp7TimeMap2atEx.function
-.Lfunc_end9:
-	.size	_ZNK4padl3ptp7TimeMap2atEx, .Lfunc_end9-_ZNK4padl3ptp7TimeMap2atEx
+.Lfunc_end10:
+	.size	_ZNK4padl3ptp7TimeMap2atEx, .Lfunc_end10-_ZNK4padl3ptp7TimeMap2atEx
 
 	.globl	ptp_get_grandmaster
 	.p2align	1
@@ -407,25 +464,70 @@ _ZNK4padl3ptp7TimeMap2atEx:
 ptp_get_grandmaster:
 	ENTSP_lu6 2
 	mov r3, r1
-	ldc r1, 167
+	ldc r1, 187
 	add r1, r0, r1
 	ldc r2, 8
 	mov r0, r3
 	bl memmove
 	retsp 2
 	.cc_bottom ptp_get_grandmaster.function
-.Lfunc_end10:
-	.size	ptp_get_grandmaster, .Lfunc_end10-ptp_get_grandmaster
+.Lfunc_end11:
+	.size	ptp_get_grandmaster, .Lfunc_end11-ptp_get_grandmaster
+
+	.weak	_ZN9statusbar3tsn13ClockIdentityC2Ehhhhhhhh
+	.p2align	1
+	.type	_ZN9statusbar3tsn13ClockIdentityC2Ehhhhhhhh,@function
+	.cc_top _ZN9statusbar3tsn13ClockIdentityC2Ehhhhhhhh.function,_ZN9statusbar3tsn13ClockIdentityC2Ehhhhhhhh
+	.p2align 2
+_ZN9statusbar3tsn13ClockIdentityC2Ehhhhhhhh:
+	ENTSP_lu6 6
+	stw r4, sp[4]
+	stw r5, sp[3]
+	stw r6, sp[2]
+	stw r7, sp[1]
+	mov r4, r0
+	ldw r0, sp[11]
+	ldw r11, sp[10]
+	ldw r5, sp[9]
+	ldw r6, sp[8]
+	ldw r7, sp[7]
+	shl r1, r1, 24
+	shl r2, r2, 16
+	or r1, r2, r1
+	shl r2, r3, 8
+	or r1, r1, r2
+	or r1, r1, r7
+	shl r2, r6, 24
+	shl r3, r5, 16
+	or r2, r2, r3
+	shl r3, r11, 8
+	or r2, r2, r3
+	or r0, r2, r0
+	byterev r5, r1
+	byterev r1, r0
+	add r0, r4, 4
+	bl __misaligned_store
+	mov r0, r4
+	mov r1, r5
+	bl __misaligned_store
+	ldw r7, sp[1]
+	ldw r6, sp[2]
+	ldw r5, sp[3]
+	ldw r4, sp[4]
+	retsp 6
+	.cc_bottom _ZN9statusbar3tsn13ClockIdentityC2Ehhhhhhhh.function
+.Lfunc_end12:
+	.size	_ZN9statusbar3tsn13ClockIdentityC2Ehhhhhhhh, .Lfunc_end12-_ZN9statusbar3tsn13ClockIdentityC2Ehhhhhhhh
 
 	.section	.cp.rodata.cst4,"aMc",@progbits,4
 	.p2align	2
-.LCPI11_0:
+.LCPI13_0:
 	.long	8388608
-.LCPI11_1:
+.LCPI13_1:
 	.long	4286578687
-.LCPI11_2:
+.LCPI13_2:
 	.long	4286578688
-.LCPI11_3:
+.LCPI13_3:
 	.long	1048575
 	.text
 	.weak	_ZNK4padl3ptp7TimeMap6gainedEx
@@ -439,31 +541,31 @@ _ZNK4padl3ptp7TimeMap6gainedEx:
 	stw r4, sp[2]
 	stw r5, sp[1]
 	stw r6, sp[0]
-	ldw r11, cp[.LCPI11_0]
+	ldw r11, cp[.LCPI13_0]
 	lss r4, r2, r11
 	ldc r3, 0
-	bt r4, .LBB11_2
+	bt r4, .LBB13_2
 	mov r1, r3
-.LBB11_2:
-	bt r4, .LBB11_4
+.LBB13_2:
+	bt r4, .LBB13_4
 	mov r2, r11
-.LBB11_4:
-	ldw r11, cp[.LCPI11_2]
+.LBB13_4:
+	ldw r11, cp[.LCPI13_2]
 	eq r4, r2, r11
-	bt r4, .LBB11_5
-	ldw r4, cp[.LCPI11_1]
+	bt r4, .LBB13_5
+	ldw r4, cp[.LCPI13_1]
 	lss r4, r4, r2
-	bf r4, .LBB11_8
-	bu .LBB11_9
-.LBB11_5:
+	bf r4, .LBB13_8
+	bu .LBB13_9
+.LBB13_5:
 	mkmsk r4, 1
-	bt r4, .LBB11_9
-.LBB11_8:
+	bt r4, .LBB13_9
+.LBB13_8:
 	mov r1, r3
-.LBB11_9:
-	bt r4, .LBB11_11
+.LBB13_9:
+	bt r4, .LBB13_11
 	mov r2, r11
-.LBB11_11:
+.LBB13_11:
 	ldc r11, 12
 	shl r11, r2, r11
 	ldc r4, 20
@@ -479,7 +581,7 @@ _ZNK4padl3ptp7TimeMap6gainedEx:
 	shl r11, r11, 16
 	shr r4, r6, 16
 	or r11, r4, r11
-	ldw r4, cp[.LCPI11_3]
+	ldw r4, cp[.LCPI13_3]
 	and r1, r1, r4
 	mov r4, r3
 	mov r5, r3
@@ -494,21 +596,33 @@ _ZNK4padl3ptp7TimeMap6gainedEx:
 	ldaw sp, sp[4]
 	retsp 0
 	.cc_bottom _ZNK4padl3ptp7TimeMap6gainedEx.function
-.Lfunc_end11:
-	.size	_ZNK4padl3ptp7TimeMap6gainedEx, .Lfunc_end11-_ZNK4padl3ptp7TimeMap6gainedEx
+.Lfunc_end13:
+	.size	_ZNK4padl3ptp7TimeMap6gainedEx, .Lfunc_end13-_ZNK4padl3ptp7TimeMap6gainedEx
 
 	.globl	ptp_init.nstackwords
 	.weak	ptp_init.nstackwords
-	.set	ptp_init.nstackwords,((_ZN4padl3ptp19make_clock_identityERKNSt3__15arrayIhLj6EEE.nstackwords $M _ZNSt3__112construct_atB8nn200100IN4padl3ptp13OrdinaryClockINS2_18AveragingEstimatorEEEJRNS2_11ClockConfigEiEPS5_EEPT_SA_DpOT0_.nstackwords $M __misaligned_load.nstackwords $M memset.nstackwords) + 16)
+	.set	ptp_init.nstackwords,((_ZN9statusbar3tsn13ClockIdentity10from_eui48ERKNS_4ieee5Eui48E.nstackwords $M _ZNSt3__112construct_atB8nn200100IN4padl3ptp13OrdinaryClockINS2_18AveragingEstimatorEEEJRNS2_11ClockConfigEiEPS5_EEPT_SA_DpOT0_.nstackwords $M memset.nstackwords) + 20)
 	.globl	ptp_init.maxcores
 	.weak	ptp_init.maxcores
-	.set	ptp_init.maxcores,_ZN4padl3ptp19make_clock_identityERKNSt3__15arrayIhLj6EEE.maxcores $M _ZNSt3__112construct_atB8nn200100IN4padl3ptp13OrdinaryClockINS2_18AveragingEstimatorEEEJRNS2_11ClockConfigEiEPS5_EEPT_SA_DpOT0_.maxcores $M __misaligned_load.maxcores $M memset.maxcores $M 1
+	.set	ptp_init.maxcores,_ZN9statusbar3tsn13ClockIdentity10from_eui48ERKNS_4ieee5Eui48E.maxcores $M _ZNSt3__112construct_atB8nn200100IN4padl3ptp13OrdinaryClockINS2_18AveragingEstimatorEEEJRNS2_11ClockConfigEiEPS5_EEPT_SA_DpOT0_.maxcores $M memset.maxcores $M 1
 	.globl	ptp_init.maxtimers
 	.weak	ptp_init.maxtimers
-	.set	ptp_init.maxtimers,_ZN4padl3ptp19make_clock_identityERKNSt3__15arrayIhLj6EEE.maxtimers $M _ZNSt3__112construct_atB8nn200100IN4padl3ptp13OrdinaryClockINS2_18AveragingEstimatorEEEJRNS2_11ClockConfigEiEPS5_EEPT_SA_DpOT0_.maxtimers $M __misaligned_load.maxtimers $M memset.maxtimers $M 0
+	.set	ptp_init.maxtimers,_ZN9statusbar3tsn13ClockIdentity10from_eui48ERKNS_4ieee5Eui48E.maxtimers $M _ZNSt3__112construct_atB8nn200100IN4padl3ptp13OrdinaryClockINS2_18AveragingEstimatorEEEJRNS2_11ClockConfigEiEPS5_EEPT_SA_DpOT0_.maxtimers $M memset.maxtimers $M 0
 	.globl	ptp_init.maxchanends
 	.weak	ptp_init.maxchanends
-	.set	ptp_init.maxchanends,_ZN4padl3ptp19make_clock_identityERKNSt3__15arrayIhLj6EEE.maxchanends $M _ZNSt3__112construct_atB8nn200100IN4padl3ptp13OrdinaryClockINS2_18AveragingEstimatorEEEJRNS2_11ClockConfigEiEPS5_EEPT_SA_DpOT0_.maxchanends $M __misaligned_load.maxchanends $M memset.maxchanends $M 0
+	.set	ptp_init.maxchanends,_ZN9statusbar3tsn13ClockIdentity10from_eui48ERKNS_4ieee5Eui48E.maxchanends $M _ZNSt3__112construct_atB8nn200100IN4padl3ptp13OrdinaryClockINS2_18AveragingEstimatorEEEJRNS2_11ClockConfigEiEPS5_EEPT_SA_DpOT0_.maxchanends $M memset.maxchanends $M 0
+	.globl	_ZN9statusbar3tsn13ClockIdentity10from_eui48ERKNS_4ieee5Eui48E.nstackwords
+	.weak	_ZN9statusbar3tsn13ClockIdentity10from_eui48ERKNS_4ieee5Eui48E.nstackwords
+	.set	_ZN9statusbar3tsn13ClockIdentity10from_eui48ERKNS_4ieee5Eui48E.nstackwords,((_ZN9statusbar3tsn13ClockIdentityC2Ehhhhhhhh.nstackwords) + 10)
+	.globl	_ZN9statusbar3tsn13ClockIdentity10from_eui48ERKNS_4ieee5Eui48E.maxcores
+	.weak	_ZN9statusbar3tsn13ClockIdentity10from_eui48ERKNS_4ieee5Eui48E.maxcores
+	.set	_ZN9statusbar3tsn13ClockIdentity10from_eui48ERKNS_4ieee5Eui48E.maxcores,_ZN9statusbar3tsn13ClockIdentityC2Ehhhhhhhh.maxcores $M 1
+	.globl	_ZN9statusbar3tsn13ClockIdentity10from_eui48ERKNS_4ieee5Eui48E.maxtimers
+	.weak	_ZN9statusbar3tsn13ClockIdentity10from_eui48ERKNS_4ieee5Eui48E.maxtimers
+	.set	_ZN9statusbar3tsn13ClockIdentity10from_eui48ERKNS_4ieee5Eui48E.maxtimers,_ZN9statusbar3tsn13ClockIdentityC2Ehhhhhhhh.maxtimers $M 0
+	.globl	_ZN9statusbar3tsn13ClockIdentity10from_eui48ERKNS_4ieee5Eui48E.maxchanends
+	.weak	_ZN9statusbar3tsn13ClockIdentity10from_eui48ERKNS_4ieee5Eui48E.maxchanends
+	.set	_ZN9statusbar3tsn13ClockIdentity10from_eui48ERKNS_4ieee5Eui48E.maxchanends,_ZN9statusbar3tsn13ClockIdentityC2Ehhhhhhhh.maxchanends $M 0
 	.globl	_ZNSt3__112construct_atB8nn200100IN4padl3ptp13OrdinaryClockINS2_18AveragingEstimatorEEEJRNS2_11ClockConfigEiEPS5_EEPT_SA_DpOT0_.nstackwords
 	.weak	_ZNSt3__112construct_atB8nn200100IN4padl3ptp13OrdinaryClockINS2_18AveragingEstimatorEEEJRNS2_11ClockConfigEiEPS5_EEPT_SA_DpOT0_.nstackwords
 	.set	_ZNSt3__112construct_atB8nn200100IN4padl3ptp13OrdinaryClockINS2_18AveragingEstimatorEEEJRNS2_11ClockConfigEiEPS5_EEPT_SA_DpOT0_.nstackwords,((_ZN4padl3ptp13OrdinaryClockINS0_18AveragingEstimatorEEC1ERKNS0_11ClockConfigEx.nstackwords) + 2)
@@ -629,6 +743,18 @@ _ZNK4padl3ptp7TimeMap6gainedEx:
 	.globl	ptp_get_grandmaster.maxchanends
 	.weak	ptp_get_grandmaster.maxchanends
 	.set	ptp_get_grandmaster.maxchanends,memmove.maxchanends $M 0
+	.globl	_ZN9statusbar3tsn13ClockIdentityC2Ehhhhhhhh.nstackwords
+	.weak	_ZN9statusbar3tsn13ClockIdentityC2Ehhhhhhhh.nstackwords
+	.set	_ZN9statusbar3tsn13ClockIdentityC2Ehhhhhhhh.nstackwords,((__misaligned_store.nstackwords) + 6)
+	.globl	_ZN9statusbar3tsn13ClockIdentityC2Ehhhhhhhh.maxcores
+	.weak	_ZN9statusbar3tsn13ClockIdentityC2Ehhhhhhhh.maxcores
+	.set	_ZN9statusbar3tsn13ClockIdentityC2Ehhhhhhhh.maxcores,__misaligned_store.maxcores $M 1
+	.globl	_ZN9statusbar3tsn13ClockIdentityC2Ehhhhhhhh.maxtimers
+	.weak	_ZN9statusbar3tsn13ClockIdentityC2Ehhhhhhhh.maxtimers
+	.set	_ZN9statusbar3tsn13ClockIdentityC2Ehhhhhhhh.maxtimers,__misaligned_store.maxtimers $M 0
+	.globl	_ZN9statusbar3tsn13ClockIdentityC2Ehhhhhhhh.maxchanends
+	.weak	_ZN9statusbar3tsn13ClockIdentityC2Ehhhhhhhh.maxchanends
+	.set	_ZN9statusbar3tsn13ClockIdentityC2Ehhhhhhhh.maxchanends,__misaligned_store.maxchanends $M 0
 	.globl	_ZNK4padl3ptp7TimeMap6gainedEx.nstackwords
 	.weak	_ZNK4padl3ptp7TimeMap6gainedEx.nstackwords
 	.set	_ZNK4padl3ptp7TimeMap6gainedEx.nstackwords,4

@@ -528,45 +528,9 @@ _ZN4padl3ptp11make_headerENS0_11MessageTypeEhRKNS0_12PortIdentityEt:
 .Lfunc_end7:
 	.size	_ZN4padl3ptp11make_headerENS0_11MessageTypeEhRKNS0_12PortIdentityEt, .Lfunc_end7-_ZN4padl3ptp11make_headerENS0_11MessageTypeEhRKNS0_12PortIdentityEt
 
-	.globl	_ZN4padl3ptp19make_clock_identityERKNSt3__15arrayIhLj6EEE
-	.p2align	1
-	.type	_ZN4padl3ptp19make_clock_identityERKNSt3__15arrayIhLj6EEE,@function
-	.cc_top _ZN4padl3ptp19make_clock_identityERKNSt3__15arrayIhLj6EEE.function,_ZN4padl3ptp19make_clock_identityERKNSt3__15arrayIhLj6EEE
-	.p2align 2
-_ZN4padl3ptp19make_clock_identityERKNSt3__15arrayIhLj6EEE:
-	ENTSP_lu6 0
-	ldc r2, 0
-	ld8u r3, r1[r2]
-	st8 r3, r0[r2]
-	mkmsk r2, 1
-	ld8u r3, r1[r2]
-	st8 r3, r0[r2]
-	ldc r2, 2
-	ld8u r3, r1[r2]
-	st8 r3, r0[r2]
-	mkmsk r2, 2
-	mkmsk r3, 8
-	st8 r3, r0[r2]
-	ldc r3, 4
-	ldc r11, 254
-	st8 r11, r0[r3]
-	ld8u r2, r1[r2]
-	ldc r11, 5
-	st8 r2, r0[r11]
-	ld8u r2, r1[r3]
-	ldc r3, 6
-	st8 r2, r0[r3]
-	ld8u r1, r1[r11]
-	mkmsk r2, 3
-	st8 r1, r0[r2]
-	retsp 0
-	.cc_bottom _ZN4padl3ptp19make_clock_identityERKNSt3__15arrayIhLj6EEE.function
-.Lfunc_end8:
-	.size	_ZN4padl3ptp19make_clock_identityERKNSt3__15arrayIhLj6EEE, .Lfunc_end8-_ZN4padl3ptp19make_clock_identityERKNSt3__15arrayIhLj6EEE
-
 	.section	.cp.rodata.cst4,"aMc",@progbits,4
 	.p2align	2
-.LCPI9_0:
+.LCPI8_0:
 	.long	4294967262
 	.text
 	.weak	_ZN9statusbar18BufferDeserializer5parseIN4padl3ptp13MessageHeaderEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEENSt3__18expectedIvNS6_10error_codeEEEPS5_
@@ -584,27 +548,27 @@ _ZN9statusbar18BufferDeserializer5parseIN4padl3ptp13MessageHeaderEQaaaasr3stdE23
 	ldw r0, r5[3]
 	ldc r1, 33
 	lsu r0, r1, r0
-	bt r0, .LBB9_2
+	bt r0, .LBB8_2
 	mkmsk r1, 2
 	mov r0, r4
 	bl _ZNSt3__110error_codeC2B8nn200100IN9statusbar11BufferErrorETnNS_9enable_ifIXsr18is_error_code_enumIT_EE5valueEiE4typeELi0EEES5_
 	ldc r0, 0
-	bu .LBB9_3
-.LBB9_2:
+	bu .LBB8_3
+.LBB8_2:
 	ldw r1, r5[2]
 	ldc r6, 34
 	mov r0, r2
 	mov r2, r6
 	bl memcpy
 	ldw r0, r5[3]
-	ldw r1, cp[.LCPI9_0]
+	ldw r1, cp[.LCPI8_0]
 	add r0, r0, r1
 	ldw r1, r5[2]
 	add r1, r1, r6
 	stw r1, r5[2]
 	stw r0, r5[3]
 	mkmsk r0, 1
-.LBB9_3:
+.LBB8_3:
 	ldc r1, 8
 	st8 r0, r4[r1]
 	ldw r6, sp[1]
@@ -612,8 +576,8 @@ _ZN9statusbar18BufferDeserializer5parseIN4padl3ptp13MessageHeaderEQaaaasr3stdE23
 	ldw r4, sp[3]
 	retsp 4
 	.cc_bottom _ZN9statusbar18BufferDeserializer5parseIN4padl3ptp13MessageHeaderEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEENSt3__18expectedIvNS6_10error_codeEEEPS5_.function
-.Lfunc_end9:
-	.size	_ZN9statusbar18BufferDeserializer5parseIN4padl3ptp13MessageHeaderEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEENSt3__18expectedIvNS6_10error_codeEEEPS5_, .Lfunc_end9-_ZN9statusbar18BufferDeserializer5parseIN4padl3ptp13MessageHeaderEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEENSt3__18expectedIvNS6_10error_codeEEEPS5_
+.Lfunc_end8:
+	.size	_ZN9statusbar18BufferDeserializer5parseIN4padl3ptp13MessageHeaderEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEENSt3__18expectedIvNS6_10error_codeEEEPS5_, .Lfunc_end8-_ZN9statusbar18BufferDeserializer5parseIN4padl3ptp13MessageHeaderEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEENSt3__18expectedIvNS6_10error_codeEEEPS5_
 
 	.weak	_ZNSt3__110error_codeC2B8nn200100IN9statusbar11BufferErrorETnNS_9enable_ifIXsr18is_error_code_enumIT_EE5valueEiE4typeELi0EEES5_
 	.p2align	1
@@ -633,8 +597,8 @@ _ZNSt3__110error_codeC2B8nn200100IN9statusbar11BufferErrorETnNS_9enable_ifIXsr18
 	ldw r4, sp[3]
 	retsp 4
 	.cc_bottom _ZNSt3__110error_codeC2B8nn200100IN9statusbar11BufferErrorETnNS_9enable_ifIXsr18is_error_code_enumIT_EE5valueEiE4typeELi0EEES5_.function
-.Lfunc_end10:
-	.size	_ZNSt3__110error_codeC2B8nn200100IN9statusbar11BufferErrorETnNS_9enable_ifIXsr18is_error_code_enumIT_EE5valueEiE4typeELi0EEES5_, .Lfunc_end10-_ZNSt3__110error_codeC2B8nn200100IN9statusbar11BufferErrorETnNS_9enable_ifIXsr18is_error_code_enumIT_EE5valueEiE4typeELi0EEES5_
+.Lfunc_end9:
+	.size	_ZNSt3__110error_codeC2B8nn200100IN9statusbar11BufferErrorETnNS_9enable_ifIXsr18is_error_code_enumIT_EE5valueEiE4typeELi0EEES5_, .Lfunc_end9-_ZNSt3__110error_codeC2B8nn200100IN9statusbar11BufferErrorETnNS_9enable_ifIXsr18is_error_code_enumIT_EE5valueEiE4typeELi0EEES5_
 
 	.weak	_ZN9statusbar25BufferDeserializerBuilder5parseIN4padl3ptp16TimestampMessageEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEERS0_PS5_
 	.p2align	1
@@ -648,26 +612,26 @@ _ZN9statusbar25BufferDeserializerBuilder5parseIN4padl3ptp16TimestampMessageEQaaa
 	mov r2, r1
 	mov r4, r0
 	ldw r0, r4[4]
-	bt r0, .LBB11_3
+	bt r0, .LBB10_3
 	ldaw r5, sp[1]
 	mov r0, r5
 	mov r1, r4
 	bl _ZN9statusbar18BufferDeserializer5parseIN4padl3ptp16TimestampMessageEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEENSt3__18expectedIvNS6_10error_codeEEEPS5_
 	ldc r0, 8
 	ld8u r0, r5[r0]
-	bt r0, .LBB11_3
+	bt r0, .LBB10_3
 	ldw r0, sp[1]
 	ldw r1, sp[2]
 	stw r1, r4[5]
 	stw r0, r4[4]
-.LBB11_3:
+.LBB10_3:
 	mov r0, r4
 	ldw r5, sp[4]
 	ldw r4, sp[5]
 	retsp 6
 	.cc_bottom _ZN9statusbar25BufferDeserializerBuilder5parseIN4padl3ptp16TimestampMessageEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEERS0_PS5_.function
-.Lfunc_end11:
-	.size	_ZN9statusbar25BufferDeserializerBuilder5parseIN4padl3ptp16TimestampMessageEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEERS0_PS5_, .Lfunc_end11-_ZN9statusbar25BufferDeserializerBuilder5parseIN4padl3ptp16TimestampMessageEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEERS0_PS5_
+.Lfunc_end10:
+	.size	_ZN9statusbar25BufferDeserializerBuilder5parseIN4padl3ptp16TimestampMessageEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEERS0_PS5_, .Lfunc_end10-_ZN9statusbar25BufferDeserializerBuilder5parseIN4padl3ptp16TimestampMessageEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEERS0_PS5_
 
 	.weak	_ZN9statusbar18BufferDeserializer5parseIN4padl3ptp16TimestampMessageEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEENSt3__18expectedIvNS6_10error_codeEEEPS5_
 	.p2align	1
@@ -683,13 +647,13 @@ _ZN9statusbar18BufferDeserializer5parseIN4padl3ptp16TimestampMessageEQaaaasr3std
 	ldw r0, r5[3]
 	ldc r1, 43
 	lsu r0, r1, r0
-	bt r0, .LBB12_2
+	bt r0, .LBB11_2
 	mkmsk r1, 2
 	mov r0, r4
 	bl _ZNSt3__110error_codeC2B8nn200100IN9statusbar11BufferErrorETnNS_9enable_ifIXsr18is_error_code_enumIT_EE5valueEiE4typeELi0EEES5_
 	ldc r0, 0
-	bu .LBB12_3
-.LBB12_2:
+	bu .LBB11_3
+.LBB11_2:
 	ldw r1, r5[2]
 	ldc r3, 44
 	mov r0, r2
@@ -702,15 +666,15 @@ _ZN9statusbar18BufferDeserializer5parseIN4padl3ptp16TimestampMessageEQaaaasr3std
 	stw r1, r5[2]
 	stw r0, r5[3]
 	mkmsk r0, 1
-.LBB12_3:
+.LBB11_3:
 	ldc r1, 8
 	st8 r0, r4[r1]
 	ldw r5, sp[1]
 	ldw r4, sp[2]
 	retsp 4
 	.cc_bottom _ZN9statusbar18BufferDeserializer5parseIN4padl3ptp16TimestampMessageEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEENSt3__18expectedIvNS6_10error_codeEEEPS5_.function
-.Lfunc_end12:
-	.size	_ZN9statusbar18BufferDeserializer5parseIN4padl3ptp16TimestampMessageEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEENSt3__18expectedIvNS6_10error_codeEEEPS5_, .Lfunc_end12-_ZN9statusbar18BufferDeserializer5parseIN4padl3ptp16TimestampMessageEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEENSt3__18expectedIvNS6_10error_codeEEEPS5_
+.Lfunc_end11:
+	.size	_ZN9statusbar18BufferDeserializer5parseIN4padl3ptp16TimestampMessageEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEENSt3__18expectedIvNS6_10error_codeEEEPS5_, .Lfunc_end11-_ZN9statusbar18BufferDeserializer5parseIN4padl3ptp16TimestampMessageEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEENSt3__18expectedIvNS6_10error_codeEEEPS5_
 
 	.weak	_ZN9statusbar25BufferDeserializerBuilder5parseIN4padl3ptp16DelayRespMessageEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEERS0_PS5_
 	.p2align	1
@@ -724,30 +688,30 @@ _ZN9statusbar25BufferDeserializerBuilder5parseIN4padl3ptp16DelayRespMessageEQaaa
 	mov r2, r1
 	mov r4, r0
 	ldw r0, r4[4]
-	bt r0, .LBB13_3
+	bt r0, .LBB12_3
 	ldaw r5, sp[1]
 	mov r0, r5
 	mov r1, r4
 	bl _ZN9statusbar18BufferDeserializer5parseIN4padl3ptp16DelayRespMessageEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEENSt3__18expectedIvNS6_10error_codeEEEPS5_
 	ldc r0, 8
 	ld8u r0, r5[r0]
-	bt r0, .LBB13_3
+	bt r0, .LBB12_3
 	ldw r0, sp[1]
 	ldw r1, sp[2]
 	stw r1, r4[5]
 	stw r0, r4[4]
-.LBB13_3:
+.LBB12_3:
 	mov r0, r4
 	ldw r5, sp[4]
 	ldw r4, sp[5]
 	retsp 6
 	.cc_bottom _ZN9statusbar25BufferDeserializerBuilder5parseIN4padl3ptp16DelayRespMessageEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEERS0_PS5_.function
-.Lfunc_end13:
-	.size	_ZN9statusbar25BufferDeserializerBuilder5parseIN4padl3ptp16DelayRespMessageEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEERS0_PS5_, .Lfunc_end13-_ZN9statusbar25BufferDeserializerBuilder5parseIN4padl3ptp16DelayRespMessageEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEERS0_PS5_
+.Lfunc_end12:
+	.size	_ZN9statusbar25BufferDeserializerBuilder5parseIN4padl3ptp16DelayRespMessageEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEERS0_PS5_, .Lfunc_end12-_ZN9statusbar25BufferDeserializerBuilder5parseIN4padl3ptp16DelayRespMessageEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEERS0_PS5_
 
 	.section	.cp.rodata.cst4,"aMc",@progbits,4
 	.p2align	2
-.LCPI14_0:
+.LCPI13_0:
 	.long	4294967242
 	.text
 	.weak	_ZN9statusbar18BufferDeserializer5parseIN4padl3ptp16DelayRespMessageEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEENSt3__18expectedIvNS6_10error_codeEEEPS5_
@@ -765,27 +729,27 @@ _ZN9statusbar18BufferDeserializer5parseIN4padl3ptp16DelayRespMessageEQaaaasr3std
 	ldw r0, r5[3]
 	ldc r1, 53
 	lsu r0, r1, r0
-	bt r0, .LBB14_2
+	bt r0, .LBB13_2
 	mkmsk r1, 2
 	mov r0, r4
 	bl _ZNSt3__110error_codeC2B8nn200100IN9statusbar11BufferErrorETnNS_9enable_ifIXsr18is_error_code_enumIT_EE5valueEiE4typeELi0EEES5_
 	ldc r0, 0
-	bu .LBB14_3
-.LBB14_2:
+	bu .LBB13_3
+.LBB13_2:
 	ldw r1, r5[2]
 	ldc r6, 54
 	mov r0, r2
 	mov r2, r6
 	bl memcpy
 	ldw r0, r5[3]
-	ldw r1, cp[.LCPI14_0]
+	ldw r1, cp[.LCPI13_0]
 	add r0, r0, r1
 	ldw r1, r5[2]
 	add r1, r1, r6
 	stw r1, r5[2]
 	stw r0, r5[3]
 	mkmsk r0, 1
-.LBB14_3:
+.LBB13_3:
 	ldc r1, 8
 	st8 r0, r4[r1]
 	ldw r6, sp[1]
@@ -793,8 +757,8 @@ _ZN9statusbar18BufferDeserializer5parseIN4padl3ptp16DelayRespMessageEQaaaasr3std
 	ldw r4, sp[3]
 	retsp 4
 	.cc_bottom _ZN9statusbar18BufferDeserializer5parseIN4padl3ptp16DelayRespMessageEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEENSt3__18expectedIvNS6_10error_codeEEEPS5_.function
-.Lfunc_end14:
-	.size	_ZN9statusbar18BufferDeserializer5parseIN4padl3ptp16DelayRespMessageEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEENSt3__18expectedIvNS6_10error_codeEEEPS5_, .Lfunc_end14-_ZN9statusbar18BufferDeserializer5parseIN4padl3ptp16DelayRespMessageEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEENSt3__18expectedIvNS6_10error_codeEEEPS5_
+.Lfunc_end13:
+	.size	_ZN9statusbar18BufferDeserializer5parseIN4padl3ptp16DelayRespMessageEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEENSt3__18expectedIvNS6_10error_codeEEEPS5_, .Lfunc_end13-_ZN9statusbar18BufferDeserializer5parseIN4padl3ptp16DelayRespMessageEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEENSt3__18expectedIvNS6_10error_codeEEEPS5_
 
 	.weak	_ZN9statusbar25BufferDeserializerBuilder5parseIN4padl3ptp15AnnounceMessageEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEERS0_PS5_
 	.p2align	1
@@ -808,30 +772,30 @@ _ZN9statusbar25BufferDeserializerBuilder5parseIN4padl3ptp15AnnounceMessageEQaaaa
 	mov r2, r1
 	mov r4, r0
 	ldw r0, r4[4]
-	bt r0, .LBB15_3
+	bt r0, .LBB14_3
 	ldaw r5, sp[1]
 	mov r0, r5
 	mov r1, r4
 	bl _ZN9statusbar18BufferDeserializer5parseIN4padl3ptp15AnnounceMessageEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEENSt3__18expectedIvNS6_10error_codeEEEPS5_
 	ldc r0, 8
 	ld8u r0, r5[r0]
-	bt r0, .LBB15_3
+	bt r0, .LBB14_3
 	ldw r0, sp[1]
 	ldw r1, sp[2]
 	stw r1, r4[5]
 	stw r0, r4[4]
-.LBB15_3:
+.LBB14_3:
 	mov r0, r4
 	ldw r5, sp[4]
 	ldw r4, sp[5]
 	retsp 6
 	.cc_bottom _ZN9statusbar25BufferDeserializerBuilder5parseIN4padl3ptp15AnnounceMessageEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEERS0_PS5_.function
-.Lfunc_end15:
-	.size	_ZN9statusbar25BufferDeserializerBuilder5parseIN4padl3ptp15AnnounceMessageEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEERS0_PS5_, .Lfunc_end15-_ZN9statusbar25BufferDeserializerBuilder5parseIN4padl3ptp15AnnounceMessageEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEERS0_PS5_
+.Lfunc_end14:
+	.size	_ZN9statusbar25BufferDeserializerBuilder5parseIN4padl3ptp15AnnounceMessageEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEERS0_PS5_, .Lfunc_end14-_ZN9statusbar25BufferDeserializerBuilder5parseIN4padl3ptp15AnnounceMessageEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEERS0_PS5_
 
 	.section	.cp.rodata.cst4,"aMc",@progbits,4
 	.p2align	2
-.LCPI16_0:
+.LCPI15_0:
 	.long	4294967232
 	.text
 	.weak	_ZN9statusbar18BufferDeserializer5parseIN4padl3ptp15AnnounceMessageEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEENSt3__18expectedIvNS6_10error_codeEEEPS5_
@@ -849,27 +813,27 @@ _ZN9statusbar18BufferDeserializer5parseIN4padl3ptp15AnnounceMessageEQaaaasr3stdE
 	ldw r0, r5[3]
 	mkmsk r1, 6
 	lsu r0, r1, r0
-	bt r0, .LBB16_2
+	bt r0, .LBB15_2
 	mkmsk r1, 2
 	mov r0, r4
 	bl _ZNSt3__110error_codeC2B8nn200100IN9statusbar11BufferErrorETnNS_9enable_ifIXsr18is_error_code_enumIT_EE5valueEiE4typeELi0EEES5_
 	ldc r0, 0
-	bu .LBB16_3
-.LBB16_2:
+	bu .LBB15_3
+.LBB15_2:
 	ldw r1, r5[2]
 	ldc r6, 64
 	mov r0, r2
 	mov r2, r6
 	bl memcpy
 	ldw r0, r5[3]
-	ldw r1, cp[.LCPI16_0]
+	ldw r1, cp[.LCPI15_0]
 	add r0, r0, r1
 	ldw r1, r5[2]
 	add r1, r1, r6
 	stw r1, r5[2]
 	stw r0, r5[3]
 	mkmsk r0, 1
-.LBB16_3:
+.LBB15_3:
 	ldc r1, 8
 	st8 r0, r4[r1]
 	ldw r6, sp[1]
@@ -877,8 +841,8 @@ _ZN9statusbar18BufferDeserializer5parseIN4padl3ptp15AnnounceMessageEQaaaasr3stdE
 	ldw r4, sp[3]
 	retsp 4
 	.cc_bottom _ZN9statusbar18BufferDeserializer5parseIN4padl3ptp15AnnounceMessageEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEENSt3__18expectedIvNS6_10error_codeEEEPS5_.function
-.Lfunc_end16:
-	.size	_ZN9statusbar18BufferDeserializer5parseIN4padl3ptp15AnnounceMessageEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEENSt3__18expectedIvNS6_10error_codeEEEPS5_, .Lfunc_end16-_ZN9statusbar18BufferDeserializer5parseIN4padl3ptp15AnnounceMessageEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEENSt3__18expectedIvNS6_10error_codeEEEPS5_
+.Lfunc_end15:
+	.size	_ZN9statusbar18BufferDeserializer5parseIN4padl3ptp15AnnounceMessageEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEENSt3__18expectedIvNS6_10error_codeEEEPS5_, .Lfunc_end15-_ZN9statusbar18BufferDeserializer5parseIN4padl3ptp15AnnounceMessageEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEENSt3__18expectedIvNS6_10error_codeEEEPS5_
 
 	.section	.cp.rodata,"ac",@progbits
 	.cc_top .Lswitch.table._ZN4padl3ptp11make_headerENS0_11MessageTypeEhRKNS0_12PortIdentityEt.data,.Lswitch.table._ZN4padl3ptp11make_headerENS0_11MessageTypeEhRKNS0_12PortIdentityEt
@@ -984,18 +948,6 @@ _ZN9statusbar18BufferDeserializer5parseIN4padl3ptp15AnnounceMessageEQaaaasr3stdE
 	.globl	_ZN4padl3ptp11make_headerENS0_11MessageTypeEhRKNS0_12PortIdentityEt.maxchanends
 	.weak	_ZN4padl3ptp11make_headerENS0_11MessageTypeEhRKNS0_12PortIdentityEt.maxchanends
 	.set	_ZN4padl3ptp11make_headerENS0_11MessageTypeEhRKNS0_12PortIdentityEt.maxchanends,memcpy.maxchanends $M memset.maxchanends $M 0
-	.globl	_ZN4padl3ptp19make_clock_identityERKNSt3__15arrayIhLj6EEE.nstackwords
-	.weak	_ZN4padl3ptp19make_clock_identityERKNSt3__15arrayIhLj6EEE.nstackwords
-	.set	_ZN4padl3ptp19make_clock_identityERKNSt3__15arrayIhLj6EEE.nstackwords,0
-	.globl	_ZN4padl3ptp19make_clock_identityERKNSt3__15arrayIhLj6EEE.maxcores
-	.weak	_ZN4padl3ptp19make_clock_identityERKNSt3__15arrayIhLj6EEE.maxcores
-	.set	_ZN4padl3ptp19make_clock_identityERKNSt3__15arrayIhLj6EEE.maxcores,1
-	.globl	_ZN4padl3ptp19make_clock_identityERKNSt3__15arrayIhLj6EEE.maxtimers
-	.weak	_ZN4padl3ptp19make_clock_identityERKNSt3__15arrayIhLj6EEE.maxtimers
-	.set	_ZN4padl3ptp19make_clock_identityERKNSt3__15arrayIhLj6EEE.maxtimers,0
-	.globl	_ZN4padl3ptp19make_clock_identityERKNSt3__15arrayIhLj6EEE.maxchanends
-	.weak	_ZN4padl3ptp19make_clock_identityERKNSt3__15arrayIhLj6EEE.maxchanends
-	.set	_ZN4padl3ptp19make_clock_identityERKNSt3__15arrayIhLj6EEE.maxchanends,0
 	.globl	_ZN9statusbar18BufferDeserializer5parseIN4padl3ptp13MessageHeaderEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEENSt3__18expectedIvNS6_10error_codeEEEPS5_.nstackwords
 	.weak	_ZN9statusbar18BufferDeserializer5parseIN4padl3ptp13MessageHeaderEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEENSt3__18expectedIvNS6_10error_codeEEEPS5_.nstackwords
 	.set	_ZN9statusbar18BufferDeserializer5parseIN4padl3ptp13MessageHeaderEQaaaasr3stdE23is_trivially_copyable_vIT_Entsr6traitsE18SerializableStructIS5_Entsr6traitsE7StdSpanIS5_EEENSt3__18expectedIvNS6_10error_codeEEEPS5_.nstackwords,((_ZNSt3__110error_codeC2B8nn200100IN9statusbar11BufferErrorETnNS_9enable_ifIXsr18is_error_code_enumIT_EE5valueEiE4typeELi0EEES5_.nstackwords $M memcpy.nstackwords) + 4)
