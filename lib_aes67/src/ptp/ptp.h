@@ -27,6 +27,7 @@ extern "C" {
 #define PTP_MULTICAST_ADDR {224, 0, 1, 129}
 
 #define PTP_MESSAGE_MAX 64  // of those sent; the TLVs of others are not needed
+#define PTP_MAX_CANDIDATES 5 // the fewest that IEEE 1588-2008 Clause 9.3.2.4.5 allows
 
 typedef enum _ptp_state {
     PTP_LISTENING,          // for a master
@@ -40,12 +41,23 @@ typedef struct _ptp_message {
     uint8_t data[PTP_MESSAGE_MAX];
 } ptp_message_t;
 
+// a master that we do not follow, but might
+typedef struct _ptp_candidate {
+    uint8_t port_id[10];
+    uint8_t rank[14];
+    uint16_t sequence;
+    int8_t log_interval;
+    uint8_t announce_count;         // zero if unused, two once it has qualified
+    uint32_t announce_ts;
+} ptp_candidate_t;
+
 // PTP time is in nanoseconds since the epoch
 typedef struct _ptp_clock {
     ptp_state_t state;
     uint32_t is_slave_only;
     uint32_t state_since;
     uint8_t port_id[10];
+    uint8_t rank[14];               // ours, as master_rank
 
     // PTP time at a time of the timer
     uint32_t reference_ts;
@@ -57,6 +69,7 @@ typedef struct _ptp_clock {
     uint8_t master_rank[14];        // from its Announce, lower is better
     uint32_t announce_ts;
     uint32_t announce_timeout;
+    ptp_candidate_t candidates[PTP_MAX_CANDIDATES];
 
     // from Sync and Follow_Up, which may arrive in either order
     uint32_t sync_ts;
