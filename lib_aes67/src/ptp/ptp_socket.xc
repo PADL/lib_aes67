@@ -63,7 +63,7 @@ ptp_socket_init(ptp_socket_t &sockets,
                 ptp_clock_t &ptp,
                 client interface ethernet_cfg_if i_eth_cfg,
                 client xtcp_if i_xtcp,
-                int is_slave_only) {
+                int is_follower_only) {
     uint8_t mac_addr[MACADDR_NUM_BYTES];
     uint32_t now;
     timer t;
@@ -79,7 +79,7 @@ ptp_socket_init(ptp_socket_t &sockets,
     i_eth_cfg.get_macaddr(0, mac_addr);
     t :> now;
     unsafe {
-        ptp_init(&ptp, mac_addr, is_slave_only, now);
+        ptp_init(&ptp, mac_addr, is_follower_only, now);
     }
 }
 

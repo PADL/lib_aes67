@@ -315,7 +315,7 @@ aes67_manager(server interface aes67_interface i_aes67[num_aes67_clients],
               client interface aes67_media_control_if i_media,
               fl_QSPIPorts &?qspi_ports); // only required for fast connect
 
-#define AES67_FLAG_PTP_SLAVE_ONLY 0x01
+#define AES67_FLAG_PTP_FOLLOWER_ONLY 0x01
 
 // p_fs outputs the reference for the PLL that makes the word clock: 960 Hz, or 882 Hz for
 // multiples of 44.1 kHz
