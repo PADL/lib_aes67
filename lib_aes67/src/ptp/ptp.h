@@ -21,7 +21,6 @@
 extern "C" {
 #endif
 
-#define PTP_DOMAIN 0
 #define PTP_EVENT_PORT 319
 #define PTP_GENERAL_PORT 320
 #define PTP_MULTICAST_ADDR {224, 0, 1, 129}
@@ -54,7 +53,8 @@ typedef struct _ptp_candidate {
 // PTP time is in nanoseconds since the epoch
 typedef struct _ptp_clock {
     ptp_state_t state;
-    uint32_t is_follower_only;
+    uint8_t is_follower_only;
+    uint8_t domain;
     uint32_t state_since;
     uint8_t port_id[10];
     uint8_t rank[14];               // ours, as master_rank
@@ -115,6 +115,8 @@ typedef struct _ptp_clock {
 
 void ptp_init(AES67_PTR(ptp_clock_t) ptp, AES67_PTR(const uint8_t) mac_addr,
               int32_t is_follower_only, uint32_t now);
+// Starts again if this is a change; only one of domain loses the lock
+void ptp_configure(AES67_PTR(ptp_clock_t) ptp, uint8_t domain, int32_t is_follower_only, uint32_t now);
 // the network has changed
 void ptp_restart(AES67_PTR(ptp_clock_t) ptp, uint32_t now);
 

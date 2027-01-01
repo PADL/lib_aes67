@@ -295,19 +295,13 @@ ptp_restart(ptp_clock_t *ptp, uint32_t now) {
     follow_ourselves(ptp, PTP_LISTENING, now);
 }
 
-void
-ptp_init(ptp_clock_t *ptp, const uint8_t *mac_addr, int32_t is_follower_only, uint32_t now) {
+static void
+set_follower_only(ptp_clock_t *ptp, int32_t is_follower_only) {
     // The order is that of the best master clock algorithm: priority1, class, accuracy,
     // variance, priority2 and identity (IEEE 1588-2008 Clause 9.3.4). Our clock is a free
     // running one of unknown accuracy, and few others are worse.
     static const uint8_t rank[6] = {250, 248, 0xfe, 0xff, 0xff, 248};
 
-    memset(ptp, 0, sizeof(*ptp));
-    memcpy(&ptp->port_id[0], &mac_addr[0], 3);
-    ptp->port_id[3] = 0xff;
-    ptp->port_id[4] = 0xfe;
-    memcpy(&ptp->port_id[5], &mac_addr[3], 3);
-    ptp->port_id[9] = 1;
     ptp->is_follower_only = is_follower_only != 0;
     memcpy(ptp->rank, rank, sizeof(rank));
     memcpy(&ptp->rank[6], ptp->port_id, 8);
@@ -315,7 +309,31 @@ ptp_init(ptp_clock_t *ptp, const uint8_t *mac_addr, int32_t is_follower_only, ui
         ptp->rank[0] = 255;
         ptp->rank[1] = 255;
     }
+}
+
+void
+ptp_init(ptp_clock_t *ptp, const uint8_t *mac_addr, int32_t is_follower_only, uint32_t now) {
+    memset(ptp, 0, sizeof(*ptp));
+    memcpy(&ptp->port_id[0], &mac_addr[0], 3);
+    ptp->port_id[3] = 0xff;
+    ptp->port_id[4] = 0xfe;
+    memcpy(&ptp->port_id[5], &mac_addr[3], 3);
+    ptp->port_id[9] = 1;
+    set_follower_only(ptp, is_follower_only);
     ptp->reference_ts = now;
+    ptp_restart(ptp, now);
+}
+
+void
+ptp_configure(ptp_clock_t *ptp, uint8_t domain, int32_t is_follower_only, uint32_t now) {
+    if (domain == ptp->domain && (is_follower_only != 0) == ptp->is_follower_only)
+        return;
+    if (domain != ptp->domain) {
+        // its time has nothing to do with that of the other
+        ptp->domain = domain;
+        lose_lock(ptp);
+    }
+    set_follower_only(ptp, is_follower_only);
     ptp_restart(ptp, now);
 }
 
@@ -453,7 +471,7 @@ receive_announce(ptp_clock_t *ptp, const uint8_t *data, uint32_t ts) {
 
 void
 ptp_receive(ptp_clock_t *ptp, const uint8_t *data, uint32_t length, uint32_t ts) {
-    if (length < HEADER_LENGTH || (data[1] & 0xf) != 2 || (data[0] & 0xf0) != 0 || data[OFFSET_DOMAIN] != PTP_DOMAIN)
+    if (length < HEADER_LENGTH || (data[1] & 0xf) != 2 || (data[0] & 0xf0) != 0 || data[OFFSET_DOMAIN] != ptp->domain)
         return;
     // it may be padded
     if (read_16(&data[OFFSET_LENGTH]) < length)
@@ -550,7 +568,7 @@ start_message(const ptp_clock_t *ptp, ptp_message_t *message, uint8_t type, uint
     data[0] = type;
     data[1] = 2;
     write_16(&data[OFFSET_LENGTH], length);
-    data[OFFSET_DOMAIN] = PTP_DOMAIN;
+    data[OFFSET_DOMAIN] = ptp->domain;
     memcpy(&data[OFFSET_PORT_ID], ptp->port_id, sizeof(ptp->port_id));
     write_16(&data[OFFSET_SEQUENCE], sequence);
     data[OFFSET_CONTROL] = controls[type];

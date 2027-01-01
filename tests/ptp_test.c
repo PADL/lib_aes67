@@ -272,7 +272,7 @@ static void test_masters(void) {
 typedef struct source {
     uint8_t id, priority;
     int8_t log_interval;    // of its Announces
-    uint8_t flags;
+    uint8_t flags, domain;
     double interval;        // between them, seconds
     double next_announce, next_sync;
     uint16_t announce_sequence, sync_sequence;
@@ -291,6 +291,7 @@ static void deliver(const source_t *source, uint8_t *data, uint8_t type, uint8_t
     data[0] = type;
     data[1] = 2;
     data[3] = length;
+    data[4] = source->domain;
     data[27] = source->id;
     data[29] = 1;
     data[30] = (uint8_t)(sequence >> 8);
@@ -598,6 +599,62 @@ static void test_alternate(void) {
     CHECK(nodes[0].ptp.state == PTP_LISTENING && nodes[0].ptp.is_locked, "state %d", nodes[0].ptp.state);
 }
 
+static void configure(int node, uint8_t domain, int is_follower_only) {
+    ptp_configure(&nodes[node].ptp, domain, is_follower_only, timer_at(&nodes[node], now_ns));
+}
+
+static void test_configure(void) {
+    ptp_clock_t *ptp = &nodes[0].ptp;
+
+    reset(14);
+    add_node(20, 1000, 0);
+    source_t sources[2] = {make_source(20, 100, 0, 0.1), make_source(21, 100, 0, 0.3)};
+
+    sources[1].domain = 127;
+    run_sources(10, sources, 2);
+    CHECK(follows(&nodes[0], &sources[0]) && ptp->is_locked, "state %d in domain 0", ptp->state);
+
+    const ptp_clock_t before = *ptp;
+    configure(0, 0, 0);
+    CHECK(memcmp(&before, ptp, sizeof(before)) == 0, "the same settings changed something");
+
+    // another domain's time is not this one's
+    configure(0, 127, 0);
+    CHECK(ptp->state == PTP_LISTENING && !ptp->is_locked, "state %d after a change of domain", ptp->state);
+    run_sources(4, sources, 2);
+    CHECK(follows(&nodes[0], &sources[1]) && ptp->is_locked, "state %d in domain 127", ptp->state);
+
+    // in the same domain we remain locked
+    configure(0, 127, 1);
+    for (double end = now_ns + 4e9; now_ns < end;) {
+        step_sources(sources, 2);
+        CHECK(ptp->is_locked, "lost lock");
+    }
+    CHECK(follows(&nodes[0], &sources[1]), "state %d as a follower only", ptp->state);
+
+    // and alone, are master or not as we are told
+    run(20);
+    CHECK(ptp->state == PTP_LISTENING, "state %d without a master", ptp->state);
+    configure(0, 127, 0);
+    run(4);
+    CHECK(ptp->state == PTP_MASTER, "state %d when allowed to be master", ptp->state);
+    configure(0, 127, 1);
+    run(20);
+    CHECK(ptp->state == PTP_LISTENING, "state %d when not allowed", ptp->state);
+
+    // two of us meet only in the same domain
+    reset(15);
+    add_node(20, 1000, 0);
+    add_node(-20, 1000, 0);
+    configure(1, 127, 0);
+    run(20);
+    CHECK(nodes[0].ptp.state == PTP_MASTER && nodes[1].ptp.state == PTP_MASTER, "domains 0 and 127 mix");
+    configure(0, 127, 0);
+    run(20);
+    CHECK((nodes[0].ptp.state == PTP_MASTER) != (nodes[1].ptp.state == PTP_MASTER), "states %d %d in domain 127",
+          nodes[0].ptp.state, nodes[1].ptp.state);
+}
+
 // what others send that is not for us, or is damaged
 static void test_foreign(void) {
     uint8_t data[64];
@@ -682,6 +739,7 @@ int main(void) {
     test_heard_once();
     test_crowd();
     test_alternate();
+    test_configure();
     test_foreign();
     printf("%d failures\n", failures);
     return failures != 0;

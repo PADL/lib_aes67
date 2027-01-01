@@ -158,6 +158,15 @@ aes67_io_task(server interface aes67_media_control_if i_media,
             aes67_receivers_set_link_offset(link_offset_us);
 #endif
             break;
+        case i_media.set_ptp_config(uint8_t domain, uint32_t ptp_flags):
+            uint32_t now;
+
+            ptp_timer :> now;
+            unsafe {
+                ptp_configure(&ptp, domain, ptp_flags & AES67_FLAG_PTP_FOLLOWER_ONLY, now);
+            }
+            publish_clock(ptp, rate, adjust, map);
+            break;
         case i_media.get_media_clock_info(void) -> aes67_media_clock_info_t info:
             info.active = map.valid;
             info.rate = rate;
@@ -171,7 +180,7 @@ aes67_io_task(server interface aes67_media_control_if i_media,
                 ptp_get_grandmaster(&ptp, grandmaster);
             }
             memcpy(info.ptp_id, grandmaster, sizeof(info.ptp_id));
-            info.ptp_domain = PTP_DOMAIN;
+            info.ptp_domain = (uint16_t)ptp.domain;
             info.flags = map.valid ? AES67_TIME_SOURCE_INFO_PTP_LOCKED_FLAG : 0;
             info.reserved = 0;
             break;
