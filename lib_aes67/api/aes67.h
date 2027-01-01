@@ -344,7 +344,7 @@ enum aes67_meter_type_t {
 };
 
 void aes67_meter_init(enum aes67_meter_type_t type);
-// the peak since the last call
+// the peak since the last call; of a receiver, from one frame in four
 int aes67_meter_get(enum aes67_meter_type_t type, size_t index, REFERENCE_PARAM(int32_t, peak));
 #endif
 
