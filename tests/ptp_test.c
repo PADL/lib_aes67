@@ -268,6 +268,108 @@ static void test_masters(void) {
           nodes[1].ptp.state);
 }
 
+// A master that sends what it is told to, with the true time, and hears nothing
+typedef struct source {
+    uint8_t id, priority;
+    int8_t log_interval;    // of its Announces
+    uint8_t flags;
+    double interval;        // between them, seconds
+    double next_announce, next_sync;
+    uint16_t announce_sequence, sync_sequence;
+} source_t;
+
+static source_t make_source(uint8_t id, uint8_t priority, int8_t log_interval, double first) {
+    source_t source = {.id = id, .priority = priority, .log_interval = log_interval};
+
+    source.interval = pow(2, log_interval);
+    source.next_announce = now_ns + first * 1e9;
+    source.next_sync = now_ns;
+    return source;
+}
+
+static void deliver(const source_t *source, uint8_t *data, uint8_t type, uint8_t length, uint16_t sequence) {
+    data[0] = type;
+    data[1] = 2;
+    data[3] = length;
+    data[27] = source->id;
+    data[29] = 1;
+    data[30] = (uint8_t)(sequence >> 8);
+    data[31] = (uint8_t)sequence;
+    for (int i = 0; i < node_count; i++)
+        ptp_receive(&nodes[i].ptp, data, length, timer_at(&nodes[i], now_ns));
+}
+
+static void send_announce(source_t *source) {
+    uint8_t data[64] = {0};
+
+    data[6] = source->flags;
+    data[33] = (uint8_t)source->log_interval;
+    data[47] = source->priority;
+    data[48] = 6;
+    data[60] = source->id;
+    deliver(source, data, 0xb, 64, source->announce_sequence++);
+}
+
+static void send_sync(source_t *source) {
+    const uint64_t time = (uint64_t)now_ns;
+    const uint32_t seconds = (uint32_t)(time / 1000000000), ns = (uint32_t)(time % 1000000000);
+    uint8_t data[44] = {0};
+
+    for (int i = 0; i < 4; i++) {
+        data[36 + i] = (uint8_t)(seconds >> (24 - 8 * i));
+        data[40 + i] = (uint8_t)(ns >> (24 - 8 * i));
+    }
+    deliver(source, data, 0, 44, source->sync_sequence++);
+}
+
+static void step_sources(source_t *sources, int count) {
+    step();
+    for (int i = 0; i < count; i++) {
+        if (now_ns >= sources[i].next_announce) {
+            sources[i].next_announce += sources[i].interval * 1e9;
+            send_announce(&sources[i]);
+        }
+        if (now_ns >= sources[i].next_sync) {
+            sources[i].next_sync += 125e6;
+            send_sync(&sources[i]);
+        }
+    }
+}
+
+static void run_sources(double seconds, source_t *sources, int count) {
+    const double end = now_ns + seconds * 1e9;
+
+    while (now_ns < end)
+        step_sources(sources, count);
+}
+
+static int follows(const node_t *node, const source_t *source) {
+    return node->ptp.state == PTP_SLAVE && node->ptp.master_port_id[7] == source->id;
+}
+
+// A master is kept between its Announces, and missed when it goes, whatever their interval
+static void test_timeout(void) {
+    for (int log_interval = -3; log_interval <= 4; log_interval++) {
+        reset(4);
+        add_node(50, 1000, 1);
+        source_t master = make_source(20, 100, (int8_t)log_interval, 0.1);
+
+        run_sources(2 * master.interval + 1, &master, 1);
+        for (double end = now_ns + 100e9; now_ns < end;) {
+            step_sources(&master, 1);
+            if (!follows(&nodes[0], &master)) {
+                CHECK(0, "left a master with an interval of %g s", master.interval);
+                break;
+            }
+        }
+        const double last = now_ns;
+        while (nodes[0].ptp.state == PTP_SLAVE && now_ns < last + 100e9)
+            step();
+        CHECK(now_ns - last < fmin(3 * master.interval, 20) * 1e9 + 1e7, "missed one with an interval of %g s after %.1f s",
+              master.interval, (now_ns - last) / 1e9);
+    }
+}
+
 // what others send that is not for us, or is damaged
 static void test_foreign(void) {
     uint8_t data[64];
@@ -342,6 +444,7 @@ int main(void) {
     test_follow("one in ten lost", 0, 0, 0, 0, 0, 0.1, 100);
     test_master_alone();
     test_masters();
+    test_timeout();
     test_foreign();
     printf("%d failures\n", failures);
     return failures != 0;
