@@ -34,7 +34,7 @@ typedef struct _ptp_message {
 } ptp_message_t;
 
 // of padl::ptp::OrdinaryClock, and more than it is on XS2A, as a host's is larger: see core/aes67_ptp.cpp
-#define PTP_CLOCK_SIZE 864
+#define PTP_CLOCK_SIZE 896
 
 typedef struct _ptp_clock {
     uint8_t domain;
