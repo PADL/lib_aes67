@@ -2,7 +2,7 @@
 
 An AES67 audio-over-IP stack for XMOS xCORE-200 (XS2A) processors: a receiver of up to four streams of eight channels, a sender, PTP, SAP and SDP. It uses `lib_ethernet` and `lib_xtcp` (with lwIP).
 
-This version has only been run in the XMOS simulator and in tests on a host, not yet on a board.
+This version has received several streams at 48 kHz on a board. At 96 kHz, and for the sender, it has only been run in the XMOS simulator and in tests on a host.
 
 ## What it does
 

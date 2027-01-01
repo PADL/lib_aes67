@@ -136,7 +136,7 @@ typedef char aes67_session_name_t[AES67_SESSION_NAME_MAX];
 typedef enum _aes67_stream_state {
     // the stream is not sending or receiving
     AES67_STREAM_STATE_DISABLED = 0,
-    // the stream info is being updated; the rest of the fields are invalid
+    // a receiver is taking up a new session, which the rest of the fields describe
     AES67_STREAM_STATE_UPDATING,
     // a receiver stream is configured but not yet streaming
     AES67_STREAM_STATE_POTENTIAL,
