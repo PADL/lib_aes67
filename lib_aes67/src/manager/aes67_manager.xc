@@ -810,6 +810,18 @@ aes67_manager(server interface aes67_interface i_aes67[num_aes67_clients],
 #endif
             break;
 
+        case i_aes67[size_t i].set_ptp_config(uint8_t domain, uint32_t flags) -> aes67_status_t status:
+            if (domain > AES67_PTP_DOMAIN_MAX) {
+                status = AES67_STATUS_INVALID_PTP_DOMAIN;
+                break;
+            }
+            i_media.set_ptp_config(domain, flags); // which ignores the same again
+#if NUM_AES67_SENDERS != 0
+            senders_refresh(i_xtcp, i_media, sap_tx_socket, 0);
+#endif
+            status = AES67_STATUS_OK;
+            break;
+
         case i_aes67[size_t i].get_link_offset_info(aes67_link_offset_info_t &info) -> aes67_status_t status:
             const uint32_t max_link_offset = aes67_rx_ring_max_link_offset(sample_rate);
 

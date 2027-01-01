@@ -111,8 +111,13 @@ typedef enum _aes67_status {
     AES67_STATUS_INVALID_PTP_ADDRESS,
     AES67_STATUS_RTP_PACKET_TOO_OLD,
     AES67_STATUS_INVALID_LINK_OFFSET,
+    AES67_STATUS_INVALID_PTP_DOMAIN,
     AES67_STATUS_UNKNOWN_ERROR = 0xff
 } aes67_status_t;
+
+// for set_ptp_config() and aes67_io_task(): never be the PTP master
+#define AES67_FLAG_PTP_FOLLOWER_ONLY 0x01
+#define AES67_PTP_DOMAIN_MAX 127
 
 #define AES67_TIME_SOURCE_INFO_PTP_LOCKED_FLAG 0x01
 
@@ -258,6 +263,10 @@ interface aes67_interface {
     // a change silences the receivers for about the new offset; fast connect remembers it
     aes67_status_t set_link_offset(uint32_t link_offset_us);
     aes67_status_t get_link_offset_info(aes67_link_offset_info_t &info);
+    // the PTP domain, 0 to AES67_PTP_DOMAIN_MAX, and AES67_FLAG_PTP_FOLLOWER_ONLY or 0. AES67 uses domain 0, and
+    // SMPTE ST 2059-2, for ST 2110, 127 by default. a new domain stops the audio until there is
+    // a clock again; the same settings change nothing. they are not remembered
+    aes67_status_t set_ptp_config(uint8_t domain, uint32_t flags);
     aes67_status_t get_receiver_info(int16_t id, aes67_stream_endpoint_info_t &info);
     aes67_status_t get_sender_info(int16_t id, aes67_stream_endpoint_info_t &info);
     // the SDP in effect for a subscribed receiver / advertising sender, else ""
@@ -295,6 +304,7 @@ interface aes67_media_control_if {
     uint8_t get_sender_state(int32_t id);
     void set_sample_rate(uint32_t rate);
     void set_link_offset(uint32_t link_offset_us);
+    void set_ptp_config(uint8_t domain, uint32_t flags);
     aes67_media_clock_info_t get_media_clock_info(void);
     aes67_time_source_info_t get_time_source_info(void);
 };
@@ -314,8 +324,6 @@ aes67_manager(server interface aes67_interface i_aes67[num_aes67_clients],
               client interface ethernet_cfg_if i_eth_cfg,
               client interface aes67_media_control_if i_media,
               fl_QSPIPorts &?qspi_ports); // only required for fast connect
-
-#define AES67_FLAG_PTP_FOLLOWER_ONLY 0x01
 
 // p_fs outputs the reference for the PLL that makes the word clock: 960 Hz, or 882 Hz for
 // multiples of 44.1 kHz
