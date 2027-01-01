@@ -118,41 +118,40 @@ _ZN4padl5aes6712Depacketizer16restart_sequenceEv:
 	.cc_top _ZN4padl5aes6712Depacketizer5admitERKNS_3rtp9RtpPacketERKN9statusbar2ip11IPv4AddressEy.function,_ZN4padl5aes6712Depacketizer5admitERKNS_3rtp9RtpPacketERKN9statusbar2ip11IPv4AddressEy
 	.p2align 2
 _ZN4padl5aes6712Depacketizer5admitERKNS_3rtp9RtpPacketERKN9statusbar2ip11IPv4AddressEy:
-	ENTSP_lu6 18
-	stw r4, sp[16]
-	stw r5, sp[15]
-	stw r6, sp[14]
-	stw r7, sp[13]
-	stw r8, sp[12]
-	stw r9, sp[11]
-	stw r10, sp[10]
-	mkmsk r8, 1
-	ld8u r11, r2[r8]
+	ENTSP_lu6 16
+	stw r4, sp[14]
+	stw r5, sp[13]
+	stw r6, sp[12]
+	stw r7, sp[11]
+	stw r8, sp[10]
+	stw r9, sp[9]
+	stw r10, sp[8]
+	mkmsk r7, 1
+	ld8u r11, r2[r7]
 	zext r11, 7
 	ldc r4, 12
 	ld8u r4, r1[r4]
 	eq r11, r11, r4
-	ldc r4, 0
+	ldc r10, 0
 	bf r11, .LBB2_12
-	ldw r9, r2[4]
-	ldc r8, 2
-	bf r9, .LBB2_12
+	ldw r4, r2[4]
+	ldc r7, 2
+	bf r4, .LBB2_12
 	add r11, r1, 2
-	ld16s r5, r11[r4]
-	ld8u r6, r1[r4]
-	mkmsk r10, 2
-	lsu r7, r10, r6
-	mov r11, r4
-	bt r7, .LBB2_4
+	ld16s r5, r11[r10]
+	ld8u r6, r1[r10]
+	mkmsk r9, 2
+	lsu r8, r9, r6
+	mov r11, r10
+	bt r8, .LBB2_4
 	ldaw r11, cp[.Lswitch.table._ZNK4padl5aes6712Depacketizer13check_payloadERKNS_3rtp9RtpPacketERKN9statusbar2ip11IPv4AddressE.5]
 	ldw r11, r11[r6]
 .LBB2_4:
 	zext r5, 16
 	mul r11, r11, r5
-	remu r11, r9, r11
+	remu r11, r4, r11
 	bt r11, .LBB2_12
-	stw r7, sp[9]
-	bt r7, .LBB2_6
+	bt r8, .LBB2_6
 	ldaw r11, cp[.Lswitch.table._ZNK4padl5aes6712Depacketizer13check_payloadERKNS_3rtp9RtpPacketERKN9statusbar2ip11IPv4AddressE.5]
 	ldw r11, r11[r6]
 	bu .LBB2_8
@@ -160,234 +159,215 @@ _ZN4padl5aes6712Depacketizer5admitERKNS_3rtp9RtpPacketERKN9statusbar2ip11IPv4Add
 	ldc r11, 0
 .LBB2_8:
 	mul r11, r11, r5
-	divu r11, r9, r11
-	ldw r7, r1[4]
-	lsu r11, r7, r11
+	divu r11, r4, r11
+	ldw r8, r1[4]
+	lsu r11, r8, r11
 	bf r11, .LBB2_9
 .LBB2_12:
-	st8 r8, r0[r4]
+	st8 r7, r0[r10]
+	ldc r1, 4
+	st8 r10, r0[r1]
+.LBB2_37:
+	ldw r10, sp[8]
+	ldw r9, sp[9]
+	ldw r8, sp[10]
+	ldw r7, sp[11]
+	ldw r6, sp[12]
+	ldw r5, sp[13]
+	ldw r4, sp[14]
+	retsp 16
+.LBB2_9:
+	stw r2, sp[7]
+	stw r0, sp[6]
+	ldc r0, 26
+	ld8u r8, r1[r0]
+	stw r3, sp[3]
+	mov r0, r3
+	mov r7, r1
+	bl __misaligned_load
+	mov r2, r7
+	eq r1, r8, 1
+	bf r1, .LBB2_13
+	ldc r1, 22
+	add r1, r2, r1
+	ldc r3, 0
+	ld16s r11, r1[r3]
+	zext r11, 16
+	add r1, r1, 2
+	ld16s r1, r1[r3]
+	shl r1, r1, 16
+	or r1, r11, r1
+	eq r1, r0, r1
+	bf r1, .LBB2_11
+.LBB2_13:
+	ldw r1, sp[18]
+	stw r1, sp[5]
+	ldw r1, sp[17]
+	stw r1, sp[4]
+	ldw r1, sp[7]
+	ldw r1, r1[2]
+	byterev r10, r1
+	ldaw r1, r2[8]
+	stw r1, sp[2]
+	ldc r1, 32
+	ld8u r1, r2[r1]
+	ldw r3, r2[7]
+	eq r3, r3, r10
+	and r11, r1, r3
+	ldw r8, r2[9]
+	eq r0, r8, r0
+	and r0, r11, r0
+	bt r0, .LBB2_26
+	bf r1, .LBB2_26
+	ldw r11, r2[11]
+	ldw r0, r2[10]
+	ldc r8, 0
+	ldw r4, sp[4]
+	lsub r8, r0, r4, r0, r8
+	ldw r4, sp[5]
+	lsub r8, r11, r4, r11, r8
+	bt r11, .LBB2_16
+	ldw r11, r2[1]
+	lsu r0, r0, r11
+	bu .LBB2_18
+.LBB2_26:
+	ldw r0, sp[3]
+	bf r1, .LBB2_31
+	ldw r0, r2[11]
+	ldw r1, r2[10]
+	ldc r3, 0
+	ldw r11, sp[4]
+	lsub r11, r1, r11, r1, r3
+	ldw r7, sp[5]
+	lsub r0, r11, r7, r0, r11
+	lss r7, r3, r11
+	mov r0, r11
+	bt r7, .LBB2_29
+	mov r0, r3
+.LBB2_29:
+	ashr r11, r11, 32
+	ldw r8, sp[7]
+	bt r11, .LBB2_32
+	mov r3, r1
+	bu .LBB2_32
+.LBB2_11:
+	mkmsk r7, 2
+	ldw r0, sp[6]
+	bu .LBB2_12
+.LBB2_16:
+	ashr r0, r11, 32
+.LBB2_18:
+	eq r11, r0, 0
+	ldw r0, sp[6]
+	ldc r4, 0
+	bt r11, .LBB2_21
+	bt r3, .LBB2_25
+	ldc r9, 4
+	bu .LBB2_25
+.LBB2_21:
+	bf r1, .LBB2_23
+	ldw r0, sp[2]
+	st8 r4, r0[r4]
+.LBB2_23:
+	stw r4, r2[9]
+	ldc r0, 48
+	add r0, r2, r0
+	ldc r1, 52
+	add r1, r2, r1
+	stw r4, r0[0]
+	ldc r0, 2
+	stw r0, r1[0]
+	ldc r0, 56
+	add r0, r2, r0
+	stw r4, r0[0]
+	ldc r0, 60
+	add r0, r2, r0
+	stw r4, r0[0]
+	ldc r0, 64
+	add r0, r2, r0
+	ldw r1, cp[.LCPI2_0]
+	stw r1, r0[0]
+	ldc r0, 68
+	add r0, r2, r0
+	stw r4, r0[0]
+	ldc r0, 72
+	st8 r4, r2[r0]
+	ldc r0, 74
+	add r0, r2, r0
+	ldc r2, 26
+	mov r1, r4
+	bl memset
+	mov r2, r7
+	ldc r0, 208
+	add r0, r2, r0
+	stw r4, r0[0]
+	ldc r0, 224
+	st8 r4, r2[r0]
+	ldc r0, 21
+	mkmsk r1, 1
+	st8 r1, r2[r0]
+	ldc r0, 20
+	ld8u r1, r2[r0]
+	ldw r0, sp[3]
+	bf r1, .LBB2_31
+	ldc r9, 6
+	ldw r0, sp[6]
+.LBB2_25:
+	st8 r9, r0[r4]
 	ldc r1, 4
 	st8 r4, r0[r1]
-.LBB2_36:
-	ldw r10, sp[10]
-	ldw r9, sp[11]
-	ldw r8, sp[12]
-	ldw r7, sp[13]
-	ldw r6, sp[14]
-	ldw r5, sp[15]
-	ldw r4, sp[16]
-	retsp 18
-.LBB2_9:
-	ldc r11, 26
-	ld8u r11, r1[r11]
-	eq r11, r11, 1
-	stw r0, sp[8]
-	bf r11, .LBB2_13
-	ldc r0, 22
-	add r7, r1, r0
-	mov r0, r3
-	stw r1, sp[4]
-	mov r8, r2
-	stw r3, sp[5]
-	bl __misaligned_load
-	ldw r3, sp[5]
-	mov r2, r8
-	ldw r1, sp[4]
-	stw r0, sp[7]
-	ldw r0, sp[8]
-	ldc r11, 0
-	ld16s r11, r7[r11]
-	zext r11, 16
-	add r7, r7, 2
-	ldc r8, 0
-	ld16s r7, r7[r8]
-	shl r7, r7, 16
-	or r11, r11, r7
-	ldw r7, sp[7]
-	eq r11, r7, r11
-	bf r11, .LBB2_11
-.LBB2_13:
-	ldw r11, sp[20]
-	stw r11, sp[7]
-	ldw r11, sp[19]
-	stw r11, sp[6]
-	ldw r11, r2[2]
-	byterev r4, r11
-	ldaw r7, r1[8]
-	ldc r11, 32
-	ld8u r11, r1[r11]
-	eq r11, r11, 1
-	bf r11, .LBB2_29
-	stw r7, sp[3]
-	ldw r11, r1[7]
-	stw r4, sp[2]
-	eq r8, r11, r4
-	bf r8, .LBB2_16
-	ldw r7, r1[9]
-	mov r0, r3
-	stw r1, sp[4]
-	mov r4, r2
-	stw r3, sp[5]
-	bl __misaligned_load
-	ldw r3, sp[5]
-	mov r2, r4
-	ldw r1, sp[4]
-	mov r11, r0
-	ldw r0, sp[8]
-	eq r11, r7, r11
-	bf r11, .LBB2_16
-	ldw r0, r1[11]
-	ldw r3, r1[10]
+	bu .LBB2_37
+.LBB2_31:
+	stw r10, r2[7]
 	ldc r4, 0
-	ldw r11, sp[6]
-	lsub r11, r3, r11, r3, r4
-	ldw r7, sp[7]
-	lsub r0, r11, r7, r0, r11
-	lss r7, r4, r11
-	mov r0, r11
-	bt r7, .LBB2_27
-	mov r0, r4
-.LBB2_27:
-	ashr r11, r11, 32
-	bt r11, .LBB2_30
-	mov r4, r3
-	bu .LBB2_30
-.LBB2_16:
-	ldw r4, r1[11]
-	ldw r11, r1[10]
-	ldc r9, 0
-	ldw r7, sp[6]
-	lsub r7, r11, r7, r11, r9
-	ldw r9, sp[7]
-	lsub r4, r9, r9, r4, r7
-	bt r9, .LBB2_17
-	ldw r4, r1[1]
-	lsu r11, r11, r4
-	bu .LBB2_19
-.LBB2_11:
-	mkmsk r8, 2
-	bu .LBB2_12
-.LBB2_17:
-	ashr r11, r9, 32
-.LBB2_19:
-	eq r11, r11, 0
-	ldw r7, sp[3]
-	bt r11, .LBB2_22
-	bt r8, .LBB2_24
-	ldc r10, 4
-	bu .LBB2_24
-.LBB2_22:
-	ldc r10, 0
-	st8 r10, r7[r10]
-	stw r10, r1[9]
-	ldc r0, 48
-	add r0, r1, r0
-	ldc r11, 52
-	add r11, r1, r11
-	stw r10, r0[0]
-	ldc r0, 2
-	stw r0, r11[0]
-	ldc r0, 56
-	add r0, r1, r0
-	stw r10, r0[0]
-	ldc r0, 60
-	add r0, r1, r0
-	stw r10, r0[0]
-	ldc r0, 64
-	add r0, r1, r0
-	ldw r11, cp[.LCPI2_0]
-	stw r11, r0[0]
-	ldc r0, 68
-	add r0, r1, r0
-	stw r10, r0[0]
-	ldc r0, 72
-	st8 r10, r1[r0]
-	ldc r0, 74
-	add r0, r1, r0
-	ldc r11, 26
-	mov r8, r1
-	mov r1, r10
-	mov r9, r2
-	mov r2, r11
-	mov r4, r3
-	bl memset
+	mkmsk r1, 1
+	ldw r2, sp[2]
+	st8 r1, r2[r4]
+	bl __misaligned_load
 	mov r3, r4
-	mov r2, r9
-	mov r1, r8
-	ldw r0, sp[8]
-	ldc r11, 208
-	add r11, r1, r11
-	stw r10, r11[0]
-	ldc r11, 224
-	st8 r10, r1[r11]
-	ldc r11, 21
-	mkmsk r4, 1
-	st8 r4, r1[r11]
-	ldc r11, 20
-	ld8u r11, r1[r11]
-	ldw r4, sp[2]
-	bf r11, .LBB2_29
-	ldc r10, 6
-.LBB2_24:
-	ldc r1, 0
-	mov r2, r1
-	st8 r10, r0[r2]
-	ldc r1, 4
-	bu .LBB2_35
-.LBB2_29:
-	stw r4, r1[7]
-	ldc r4, 0
-	mkmsk r0, 1
-	st8 r0, r7[r4]
+	mov r2, r7
+	stw r0, r2[9]
+	ldw r8, sp[7]
+	ldw r4, r8[4]
 	mov r0, r3
-	mov r8, r1
-	mov r9, r2
-	bl __misaligned_load
-	mov r2, r9
-	mov r1, r8
-	stw r0, r1[9]
-	ldw r9, r2[4]
-	mov r0, r4
-.LBB2_30:
-	ldw r7, sp[9]
-	ldw r3, sp[6]
-	stw r3, r1[10]
-	ldw r3, sp[7]
-	stw r3, r1[11]
-	ldc r3, 0
-	mov r11, r3
-	bt r7, .LBB2_32
+.LBB2_32:
+	ldw r1, sp[4]
+	stw r1, r2[10]
+	ldw r1, sp[5]
+	stw r1, r2[11]
+	mkmsk r1, 2
+	lsu r7, r1, r6
+	ldc r1, 0
+	mov r11, r1
+	bt r7, .LBB2_34
 	ldaw r11, cp[.Lswitch.table._ZNK4padl5aes6712Depacketizer13check_payloadERKNS_3rtp9RtpPacketERKN9statusbar2ip11IPv4AddressE.5]
 	ldw r11, r11[r6]
-.LBB2_32:
+.LBB2_34:
 	mul r11, r11, r5
-	divu r5, r9, r11
-	add r2, r2, 2
-	ld16s r2, r2[r3]
-	byterev r2, r2
-	shr r2, r2, 16
+	divu r4, r4, r11
+	add r11, r8, 2
+	ld16s r1, r11[r1]
+	byterev r1, r1
+	shr r1, r1, 16
 	stw r0, sp[1]
-	mov r0, r1
-	mov r1, r2
-	mov r2, r5
-	mov r3, r4
+	mov r0, r2
+	mov r2, r4
 	bl _ZN4padl5aes6712Depacketizer14admit_sequenceEtmy
-	bf r0, .LBB2_33
-	ldw r0, sp[8]
-	stw r5, r0[0]
+	bf r0, .LBB2_35
+	ldw r0, sp[6]
+	stw r4, r0[0]
 	ldc r1, 4
 	mkmsk r2, 1
-.LBB2_35:
 	st8 r2, r0[r1]
-	bu .LBB2_36
-.LBB2_33:
+	bu .LBB2_37
+.LBB2_35:
 	ldc r0, 0
 	ldc r1, 5
-	ldw r2, sp[8]
+	ldw r2, sp[6]
 	st8 r1, r2[r0]
 	ldc r1, 4
 	st8 r0, r2[r1]
-	bu .LBB2_36
+	bu .LBB2_37
 	.cc_bottom _ZN4padl5aes6712Depacketizer5admitERKNS_3rtp9RtpPacketERKN9statusbar2ip11IPv4AddressEy.function
 .Lfunc_end2:
 	.size	_ZN4padl5aes6712Depacketizer5admitERKNS_3rtp9RtpPacketERKN9statusbar2ip11IPv4AddressEy, .Lfunc_end2-_ZN4padl5aes6712Depacketizer5admitERKNS_3rtp9RtpPacketERKN9statusbar2ip11IPv4AddressEy
@@ -511,64 +491,43 @@ _ZN4padl5aes6712Depacketizer12admit_sourceEmRKN9statusbar2ip11IPv4AddressEy:
 	stw r10, sp[5]
 	mov r5, r1
 	mov r4, r0
-	ldw r6, sp[14]
-	ldw r10, sp[13]
-	ldaw r11, r5[8]
+	ldw r7, sp[14]
+	ldw r0, sp[13]
+	stw r0, sp[4]
+	ldaw r0, r5[8]
+	stw r0, sp[3]
 	ldc r0, 32
-	ld8u r8, r5[r0]
-	eq r0, r8, 1
-	mkmsk r9, 1
-	bf r0, .LBB4_4
-	stw r10, sp[4]
+	ld8u r9, r5[r0]
 	ldw r0, r5[7]
-	stw r2, sp[3]
+	stw r2, sp[1]
 	eq r10, r0, r2
-	bf r10, .LBB4_9
-	stw r6, sp[2]
-	ldw r0, r5[9]
-	stw r0, sp[1]
+	and r8, r9, r10
+	ldw r6, r5[9]
+	stw r3, sp[2]
 	mov r0, r3
-	mov r7, r3
-	mov r6, r11
 	bl __misaligned_load
-	mov r11, r6
-	mov r3, r7
-	ldw r1, sp[1]
-	eq r0, r1, r0
-	ldw r6, sp[2]
-	bf r0, .LBB4_9
-	ldw r10, sp[4]
-	ldw r2, sp[3]
-.LBB4_4:
-	bf r8, .LBB4_19
-	ldw r0, r5[11]
-	ldw r1, r5[10]
-	ldc r7, 0
-	lsub r2, r1, r10, r1, r7
-	lsub r0, r2, r6, r0, r2
-	lss r3, r7, r2
-	mov r0, r2
-	bt r3, .LBB4_7
-	mov r0, r7
-.LBB4_7:
-	ashr r2, r2, 32
-	bt r2, .LBB4_20
-	mov r7, r1
-	bu .LBB4_20
-.LBB4_9:
+	eq r0, r6, r0
+	mov r6, r7
+	and r0, r8, r0
+	bt r0, .LBB4_14
+	bf r9, .LBB4_14
 	ldw r1, r5[11]
 	ldw r0, r5[10]
 	ldc r8, 0
 	ldw r2, sp[4]
 	lsub r2, r0, r2, r0, r8
 	lsub r2, r1, r6, r1, r2
-	bt r1, .LBB4_10
+	bt r1, .LBB4_3
 	ldw r1, r5[1]
 	lsu r0, r0, r1
 	eq r0, r0, 0
-	bf r0, .LBB4_13
-.LBB4_17:
-	st8 r8, r11[r8]
+	bf r0, .LBB4_6
+.LBB4_10:
+	bf r9, .LBB4_12
+	ldc r9, 0
+	ldw r0, sp[3]
+	st8 r9, r0[r9]
+.LBB4_12:
 	stw r8, r5[9]
 	ldc r0, 48
 	add r0, r5, r0
@@ -596,11 +555,7 @@ _ZN4padl5aes6712Depacketizer12admit_sourceEmRKN9statusbar2ip11IPv4AddressEy:
 	add r0, r5, r0
 	ldc r2, 26
 	mov r1, r8
-	mov r7, r3
-	mov r10, r11
 	bl memset
-	mov r11, r10
-	mov r3, r7
 	ldc r0, 208
 	add r0, r5, r0
 	stw r8, r0[0]
@@ -612,43 +567,48 @@ _ZN4padl5aes6712Depacketizer12admit_sourceEmRKN9statusbar2ip11IPv4AddressEy:
 	ldc r0, 20
 	ld8u r0, r5[r0]
 	eq r0, r0, 1
-	ldw r10, sp[4]
-	ldw r2, sp[3]
-	bf r0, .LBB4_19
+	bf r0, .LBB4_14
 	ldc r0, 6
 	st8 r0, r4[r8]
-	mov r9, r8
 	bu .LBB4_21
-.LBB4_19:
-	stw r2, r5[7]
+.LBB4_14:
+	bf r9, .LBB4_19
+	ldw r0, r5[11]
+	ldw r1, r5[10]
 	ldc r7, 0
-	st8 r9, r11[r7]
-	mov r0, r3
+	ldw r11, sp[4]
+	lsub r2, r1, r11, r1, r7
+	lsub r0, r2, r6, r0, r2
+	lss r3, r7, r2
+	mov r0, r2
+	bt r3, .LBB4_17
+	mov r0, r7
+.LBB4_17:
+	ashr r2, r2, 32
+	bt r2, .LBB4_20
+	mov r7, r1
+	bu .LBB4_20
+.LBB4_19:
+	ldw r0, sp[1]
+	stw r0, r5[7]
+	ldc r7, 0
+	mkmsk r0, 1
+	ldw r1, sp[3]
+	st8 r0, r1[r7]
+	ldw r0, sp[2]
 	bl __misaligned_load
 	stw r0, r5[9]
 	mov r0, r7
+	ldw r11, sp[4]
 .LBB4_20:
-	stw r10, r5[10]
+	stw r11, r5[10]
 	stw r6, r5[11]
 	stw r0, r4[1]
 	stw r7, r4[0]
-	bu .LBB4_21
-.LBB4_10:
-	ashr r0, r1, 32
-	eq r0, r0, 0
-	bt r0, .LBB4_17
-.LBB4_13:
-	bt r10, .LBB4_14
-	ldc r0, 4
-	bu .LBB4_16
-.LBB4_14:
-	mkmsk r0, 2
-.LBB4_16:
-	ldc r9, 0
-	st8 r0, r4[r9]
+	mkmsk r8, 1
 .LBB4_21:
 	ldc r0, 8
-	st8 r9, r4[r0]
+	st8 r8, r4[r0]
 	ldw r10, sp[5]
 	ldw r9, sp[6]
 	ldw r8, sp[7]
@@ -657,6 +617,19 @@ _ZN4padl5aes6712Depacketizer12admit_sourceEmRKN9statusbar2ip11IPv4AddressEy:
 	ldw r5, sp[10]
 	ldw r4, sp[11]
 	retsp 12
+.LBB4_3:
+	ashr r0, r1, 32
+	eq r0, r0, 0
+	bt r0, .LBB4_10
+.LBB4_6:
+	bt r10, .LBB4_7
+	ldc r0, 4
+	st8 r0, r4[r8]
+	bu .LBB4_21
+.LBB4_7:
+	mkmsk r0, 2
+	st8 r0, r4[r8]
+	bu .LBB4_21
 	.cc_bottom _ZN4padl5aes6712Depacketizer12admit_sourceEmRKN9statusbar2ip11IPv4AddressEy.function
 .Lfunc_end4:
 	.size	_ZN4padl5aes6712Depacketizer12admit_sourceEmRKN9statusbar2ip11IPv4AddressEy, .Lfunc_end4-_ZN4padl5aes6712Depacketizer12admit_sourceEmRKN9statusbar2ip11IPv4AddressEy
@@ -744,7 +717,7 @@ _ZN4padl5aes6712Depacketizer14admit_sequenceEtmy:
 	mov r1, r6
 	bl _ZN4padl3rtp11RtpSequence6updateEt
 	bt r0, .LBB5_8
-	bt r10, .LBB5_43
+	bt r10, .LBB5_42
 .LBB5_8:
 	add r0, r9, r4
 	sub r0, r6, r0
@@ -806,34 +779,33 @@ _ZN4padl5aes6712Depacketizer14admit_sequenceEtmy:
 	ldc r0, 74
 	add r0, r5, r0
 	ldc r7, 0
+	ldc r11, 72
+	ld8u r1, r5[r11]
+	eq r1, r1, 1
+	bf r1, .LBB5_40
 	ld16s r1, r0[r7]
-	ldc r4, 72
-	ld8u r3, r5[r4]
-	eq r2, r3, 1
-	bf r2, .LBB5_23
 	mov r2, r1
 	zext r2, 16
 	eq r2, r6, r2
 	bt r2, .LBB5_23
 	sub r2, r6, r1
 	zext r2, 16
-	ldc r11, 2999
-	lsu r11, r11, r2
-	bt r11, .LBB5_23
+	ldc r3, 2999
+	lsu r3, r3, r2
+	bt r3, .LBB5_23
 	stw r10, sp[1]
 	mov r0, r5
 	mov r1, r6
 	ldw r3, sp[2]
 	bl _ZN4padl5aes6712Depacketizer14advance_windowEttmb
-	bu .LBB5_42
+	bu .LBB5_41
 .LBB5_23:
-	bf r3, .LBB5_41
 	sub r1, r1, r6
 	mov r2, r1
 	zext r2, 16
 	ldc r3, 100
 	lsu r2, r3, r2
-	bt r2, .LBB5_41
+	bt r2, .LBB5_40
 	ldc r0, 76
 	add r2, r5, r0
 	shr r0, r1, 5
@@ -844,7 +816,7 @@ _ZN4padl5aes6712Depacketizer14admit_sequenceEtmy:
 	shl r1, r0, r1
 	ldw r11, r2[r3]
 	and r4, r11, r1
-	bt r4, .LBB5_43
+	bt r4, .LBB5_42
 	or r1, r11, r1
 	stw r1, r2[r3]
 	ldc r1, 128
@@ -863,11 +835,11 @@ _ZN4padl5aes6712Depacketizer14admit_sequenceEtmy:
 	ldw r6, r2[0]
 	lsub r7, r3, r6, r8, r1
 	sub r11, r4, r7
-	bt r7, .LBB5_27
+	bt r7, .LBB5_26
 	lsu r4, r6, r3
-	bu .LBB5_29
-.LBB5_41:
-	add r1, r5, r4
+	bu .LBB5_28
+.LBB5_40:
+	add r1, r5, r11
 	st8 r8, r1[r7]
 	st16 r6, r0[r7]
 	ldc r0, 76
@@ -878,9 +850,9 @@ _ZN4padl5aes6712Depacketizer14admit_sequenceEtmy:
 	stw r7, r1[1]
 	stw r7, r1[0]
 	stw r8, r0[0]
-.LBB5_42:
+.LBB5_41:
 	mov r7, r8
-.LBB5_43:
+.LBB5_42:
 	mov r0, r7
 	ldw r10, sp[3]
 	ldw r9, sp[4]
@@ -890,17 +862,17 @@ _ZN4padl5aes6712Depacketizer14admit_sequenceEtmy:
 	ldw r5, sp[8]
 	ldw r4, sp[9]
 	retsp 10
-.LBB5_27:
+.LBB5_26:
 	lsu r4, r4, r11
-.LBB5_29:
+.LBB5_28:
 	mov r6, r1
-	bt r4, .LBB5_31
+	bt r4, .LBB5_30
 	mov r6, r11
-.LBB5_31:
+.LBB5_30:
 	mov r11, r1
-	bt r4, .LBB5_33
+	bt r4, .LBB5_32
 	mov r11, r3
-.LBB5_33:
+.LBB5_32:
 	stw r11, r2[0]
 	stw r6, r2[1]
 	ldc r2, 92
@@ -909,23 +881,23 @@ _ZN4padl5aes6712Depacketizer14admit_sequenceEtmy:
 	ldw r5, r2[0]
 	lsub r6, r3, r5, r8, r1
 	sub r11, r4, r6
-	bt r6, .LBB5_34
+	bt r6, .LBB5_33
 	lsu r4, r5, r3
-	bu .LBB5_36
-.LBB5_34:
+	bu .LBB5_35
+.LBB5_33:
 	lsu r4, r4, r11
-.LBB5_36:
+.LBB5_35:
 	mov r5, r1
-	bt r4, .LBB5_38
+	bt r4, .LBB5_37
 	mov r5, r11
-.LBB5_38:
-	bt r4, .LBB5_40
+.LBB5_37:
+	bt r4, .LBB5_39
 	mov r1, r3
-.LBB5_40:
+.LBB5_39:
 	stw r1, r2[0]
 	stw r5, r2[1]
 	mov r7, r0
-	bu .LBB5_43
+	bu .LBB5_42
 	.cc_bottom _ZN4padl5aes6712Depacketizer14admit_sequenceEtmy.function
 .Lfunc_end5:
 	.size	_ZN4padl5aes6712Depacketizer14admit_sequenceEtmy, .Lfunc_end5-_ZN4padl5aes6712Depacketizer14admit_sequenceEtmy
@@ -1051,43 +1023,41 @@ _ZN4padl3rtp11RtpSequence6updateEt:
 	.p2align 2
 _ZN4padl5aes6712Depacketizer5placeEtmb:
 	ENTSP_lu6 8
-	stw r4, sp[7]
-	stw r5, sp[6]
-	stw r6, sp[5]
-	stw r7, sp[4]
-	stw r8, sp[3]
-	stw r9, sp[2]
+	stw r4, sp[6]
+	stw r5, sp[5]
+	stw r6, sp[4]
+	stw r7, sp[3]
+	stw r8, sp[2]
 	mov r11, r2
 	ldc r2, 74
 	add r5, r0, r2
 	ldc r4, 0
-	ld16s r7, r5[r4]
 	ldc r6, 72
-	ld8u r8, r0[r6]
-	eq r2, r8, 1
-	bf r2, .LBB7_4
+	ld8u r2, r0[r6]
+	eq r2, r2, 1
+	bf r2, .LBB7_21
+	ld16s r7, r5[r4]
 	mov r2, r7
 	zext r2, 16
 	eq r2, r1, r2
 	bt r2, .LBB7_4
 	sub r2, r1, r7
 	zext r2, 16
-	ldc r9, 2999
-	lsu r9, r9, r2
-	bt r9, .LBB7_4
+	ldc r8, 2999
+	lsu r8, r8, r2
+	bt r8, .LBB7_4
 	stw r3, sp[1]
 	mov r3, r11
 	bl _ZN4padl5aes6712Depacketizer14advance_windowEttmb
 	mkmsk r4, 1
-	bu .LBB7_23
+	bu .LBB7_22
 .LBB7_4:
-	bf r8, .LBB7_22
 	sub r2, r7, r1
 	mov r3, r2
 	zext r3, 16
 	ldc r7, 100
 	lsu r3, r7, r3
-	bt r3, .LBB7_22
+	bt r3, .LBB7_21
 	ldc r1, 76
 	add r3, r0, r1
 	shr r1, r2, 5
@@ -1098,7 +1068,7 @@ _ZN4padl5aes6712Depacketizer5placeEtmb:
 	shl r2, r1, r2
 	ldw r6, r3[r5]
 	and r7, r6, r2
-	bt r7, .LBB7_23
+	bt r7, .LBB7_22
 	or r2, r6, r2
 	stw r2, r3[r5]
 	ldc r2, 128
@@ -1116,12 +1086,10 @@ _ZN4padl5aes6712Depacketizer5placeEtmb:
 	ldw r7, r3[0]
 	lsub r8, r4, r7, r11, r2
 	sub r5, r6, r8
-	bt r8, .LBB7_8
+	bt r8, .LBB7_7
 	lsu r6, r7, r4
-	mov r7, r2
-	bf r6, .LBB7_11
-	bu .LBB7_12
-.LBB7_22:
+	bu .LBB7_9
+.LBB7_21:
 	add r2, r0, r6
 	mkmsk r3, 1
 	st8 r3, r2[r4]
@@ -1135,18 +1103,25 @@ _ZN4padl5aes6712Depacketizer5placeEtmb:
 	stw r4, r0[0]
 	stw r3, r1[0]
 	mov r4, r3
-	bu .LBB7_23
-.LBB7_8:
+.LBB7_22:
+	mov r0, r4
+	ldw r8, sp[2]
+	ldw r7, sp[3]
+	ldw r6, sp[4]
+	ldw r5, sp[5]
+	ldw r4, sp[6]
+	retsp 8
+.LBB7_7:
 	lsu r6, r6, r5
+.LBB7_9:
 	mov r7, r2
-	bt r6, .LBB7_12
-.LBB7_11:
+	bt r6, .LBB7_11
 	mov r7, r5
-.LBB7_12:
+.LBB7_11:
 	mov r5, r2
-	bt r6, .LBB7_14
+	bt r6, .LBB7_13
 	mov r5, r4
-.LBB7_14:
+.LBB7_13:
 	stw r5, r3[0]
 	stw r7, r3[1]
 	ldc r3, 92
@@ -1155,33 +1130,23 @@ _ZN4padl5aes6712Depacketizer5placeEtmb:
 	ldw r5, r0[0]
 	lsub r6, r3, r5, r11, r2
 	sub r11, r4, r6
-	bt r6, .LBB7_15
+	bt r6, .LBB7_14
 	lsu r4, r5, r3
-	mov r5, r2
-	bf r4, .LBB7_18
-	bu .LBB7_19
-.LBB7_15:
+	bu .LBB7_16
+.LBB7_14:
 	lsu r4, r4, r11
+.LBB7_16:
 	mov r5, r2
-	bt r4, .LBB7_19
-.LBB7_18:
+	bt r4, .LBB7_18
 	mov r5, r11
-.LBB7_19:
-	bt r4, .LBB7_21
+.LBB7_18:
+	bt r4, .LBB7_20
 	mov r2, r3
-.LBB7_21:
+.LBB7_20:
 	stw r2, r0[0]
 	stw r5, r0[1]
 	mov r4, r1
-.LBB7_23:
-	mov r0, r4
-	ldw r9, sp[2]
-	ldw r8, sp[3]
-	ldw r7, sp[4]
-	ldw r6, sp[5]
-	ldw r5, sp[6]
-	ldw r4, sp[7]
-	retsp 8
+	bu .LBB7_22
 	.cc_bottom _ZN4padl5aes6712Depacketizer5placeEtmb.function
 .Lfunc_end7:
 	.size	_ZN4padl5aes6712Depacketizer5placeEtmb, .Lfunc_end7-_ZN4padl5aes6712Depacketizer5placeEtmb
@@ -1896,7 +1861,7 @@ _ZNSt3__125__copy_backward_unalignedB8nn200100INS_8__bitsetILj4ELj128EEELb0EEENS
 	.set	_ZN4padl5aes6712Depacketizer16restart_sequenceEv.maxchanends,memset.maxchanends $M 0
 	.globl	_ZN4padl5aes6712Depacketizer5admitERKNS_3rtp9RtpPacketERKN9statusbar2ip11IPv4AddressEy.nstackwords
 	.weak	_ZN4padl5aes6712Depacketizer5admitERKNS_3rtp9RtpPacketERKN9statusbar2ip11IPv4AddressEy.nstackwords
-	.set	_ZN4padl5aes6712Depacketizer5admitERKNS_3rtp9RtpPacketERKN9statusbar2ip11IPv4AddressEy.nstackwords,((_ZN4padl5aes6712Depacketizer14admit_sequenceEtmy.nstackwords $M __misaligned_load.nstackwords $M memset.nstackwords) + 18)
+	.set	_ZN4padl5aes6712Depacketizer5admitERKNS_3rtp9RtpPacketERKN9statusbar2ip11IPv4AddressEy.nstackwords,((_ZN4padl5aes6712Depacketizer14admit_sequenceEtmy.nstackwords $M __misaligned_load.nstackwords $M memset.nstackwords) + 16)
 	.globl	_ZN4padl5aes6712Depacketizer5admitERKNS_3rtp9RtpPacketERKN9statusbar2ip11IPv4AddressEy.maxcores
 	.weak	_ZN4padl5aes6712Depacketizer5admitERKNS_3rtp9RtpPacketERKN9statusbar2ip11IPv4AddressEy.maxcores
 	.set	_ZN4padl5aes6712Depacketizer5admitERKNS_3rtp9RtpPacketERKN9statusbar2ip11IPv4AddressEy.maxcores,_ZN4padl5aes6712Depacketizer14admit_sequenceEtmy.maxcores $M __misaligned_load.maxcores $M memset.maxcores $M 1

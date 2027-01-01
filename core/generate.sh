@@ -23,6 +23,8 @@ fast=(
   "$aes67"/padl/rtp/rtp_{frame,header}.cpp
 )
 small=(
+  "$here/aes67_ptp.cpp"
+  "$aes67"/padl/ptp/ptp_{best_master,clock,estimator,message}.cpp
   "$here/aes67_text.cpp"
   "$here/libcxx.cpp"
   "$aes67"/padl/sap/sap_packet.cpp
@@ -54,7 +56,7 @@ flags=(
   -nostdinc -include stdio.h -include time.h
   -I"$here/shim" -isystem "$tmp/include"
   -isystem "$llvm/include/c++/v1" -isystem "$("$clang" -print-resource-dir)/include" -isystem "$libc"
-  -I"$aes67" -I"$core"
+  -I"$aes67" -I"$core" -I"$here/../lib_aes67/src/ptp" -I"$here/../lib_aes67/src/clock"
 )
 
 mkdir -p "$out"

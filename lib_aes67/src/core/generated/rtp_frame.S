@@ -72,8 +72,8 @@ _ZN4padl3rtp15parse_udp_frameENSt3__14spanIKhLj4294967295EEE:
 	bl _ZN9statusbar15make_error_codeENS_11BufferErrorE
 	ldw r0, sp[21]
 	bt r0, .LBB0_21
-	mkmsk r1, 1
 	ldc r0, 0
+	mkmsk r1, 1
 	stw r4, sp[3]
 	stw r0, sp[1]
 	mov r5, r0
