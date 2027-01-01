@@ -211,6 +211,12 @@ aes67_fast_connect_save(const aes67_receiver_slot_t *slots, uint32_t link_offset
     image->checksum = fast_connect_checksum(image);
 }
 
+void
+aes67_fast_connect_set_link_offset(aes67_fast_connect_image_t *image, uint32_t link_offset_us) {
+    image->link_offset_us = link_offset_us;
+    image->checksum = fast_connect_checksum(image);
+}
+
 int32_t
 aes67_fast_connect_is_valid(const aes67_fast_connect_image_t *image) {
     return image->magic == AES67_FAST_CONNECT_MAGIC && image->size == sizeof(*image) &&

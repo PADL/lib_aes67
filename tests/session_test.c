@@ -172,8 +172,9 @@ static void test_fast_connect(void) {
     CHECK(memcmp(&image, &again, sizeof(image)) != 0, "the same");
     image.link_offset_us = 3000;
     CHECK(!aes67_fast_connect_is_valid(&image), "another link offset");
-    image.link_offset_us = 6000;
+    aes67_fast_connect_set_link_offset(&image, 3000);
     CHECK(aes67_fast_connect_is_valid(&image), "not valid");
+    CHECK(memcmp(&image, &again, sizeof(image)) == 0, "more than the link offset changed");
 
     // damaged, or erased
     ((uint8_t *)&image)[sizeof(image) - 5] ^= 1;

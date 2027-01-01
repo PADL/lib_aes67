@@ -33,7 +33,7 @@
 
 // AES67_RX_RING_FRAMES=N
 // the size of each receiver's buffer, a power of two; a frame takes 32 octets. it limits the
-// link offset: 1024 allows 20 ms at 48 kHz, and 9.3 ms at 96 kHz
+// link offset: 1024, the default, allows 20 ms at 48 kHz, and 9.3 ms at 96 kHz
 
 // NUM_AES67_RECEIVERS=N
 // number of AES67 receivers
@@ -59,10 +59,6 @@
 
 #ifndef AES67_LINK_OFFSET_US
 #define AES67_LINK_OFFSET_US 3000
-#endif
-
-#ifndef AES67_RX_RING_FRAMES
-#define AES67_RX_RING_FRAMES 1024
 #endif
 
 // Of the streams received; what a session description does not say is 1 ms. We send packets of
@@ -136,7 +132,7 @@ typedef struct _aes67_media_clock_info {
 
 // of every receiver, as their streams may be mixed
 typedef struct _aes67_link_offset_info {
-    uint32_t link_offset_us;
+    uint32_t link_offset_us;     // in effect: what was set, or the longest possible if that is less
     uint32_t max_link_offset_us; // at the media clock's rate
 } aes67_link_offset_info_t;
 

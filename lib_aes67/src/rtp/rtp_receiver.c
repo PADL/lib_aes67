@@ -22,7 +22,6 @@ typedef struct _receiver {
     // written by the receiver
     volatile uint32_t state;        // aes67_stream_state_t
     volatile uint32_t link_offset;  // frames
-    uint32_t link_offset_us;        // that which link_offset was made from
     uint32_t seen_version;
     uint32_t active;
     uint32_t last_packet;
@@ -70,15 +69,6 @@ silence(receiver_t *receiver) {
 }
 
 static void
-update_link_offset(receiver_t *receiver) {
-    const aes67_core_session_t *session = &receiver->current;
-
-    receiver->link_offset_us = link_offset_us;
-    receiver->link_offset =
-        aes67_rx_ring_link_offset(receiver->link_offset_us, session->packet_time_us, session->sample_rate);
-}
-
-static void
 update_session(receiver_t *receiver) {
     const uint32_t version = receiver->version;
 
@@ -98,7 +88,6 @@ update_session(receiver_t *receiver) {
 
     if (receiver->active) {
         aes67_core_receiver_init(&receiver->core, session);
-        update_link_offset(receiver);
         receiver->state = AES67_STREAM_STATE_POTENTIAL;
     } else {
         receiver->state = AES67_STREAM_STATE_DISABLED;
@@ -115,9 +104,12 @@ aes67_receivers_poll(uint32_t now) {
         update_session(receiver);
         if (!receiver->active)
             continue;
-        if (receiver->link_offset_us != link_offset_us) {
+
+        const uint32_t link_offset = aes67_rx_ring_link_offset(link_offset_us, receiver->current.packet_time_us,
+                                                               receiver->current.sample_rate);
+        if (receiver->link_offset != link_offset) {
             silence(receiver);
-            update_link_offset(receiver);
+            receiver->link_offset = link_offset;
         }
 
         // what was received by a clock that has since jumped is in the wrong place
