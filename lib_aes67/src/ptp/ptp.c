@@ -10,6 +10,8 @@
 
 #define ANNOUNCE_INTERVAL SECOND
 #define ANNOUNCE_TIMEOUTS 3
+// a master is followed after two Announces within so many intervals
+#define ANNOUNCE_WINDOW 4
 // The timer wraps after 43 s, and only an age of less than half of that is told from a time
 // yet to come. This is less than two of the longest intervals, 16 s.
 #define ANNOUNCE_TICKS_MAX (20 * SECOND)
@@ -65,7 +67,8 @@ enum {
     ANNOUNCE_LENGTH = HEADER_LENGTH + 30
 };
 
-#define FLAG_TWO_STEP 0x02      // first octet
+#define FLAG_ALTERNATE_MASTER 0x01 // first octet
+#define FLAG_TWO_STEP 0x02      // first
 #define FLAG_PTP_TIMESCALE 0x08 // second
 
 /*
@@ -133,8 +136,8 @@ interval_ticks(uint8_t octet) {
 
 // so many of a master's Announce intervals, as far as the timer allows
 static uint32_t
-announce_ticks(const uint8_t *data, uint32_t count) {
-    const uint32_t interval = interval_ticks(data[OFFSET_LOG_INTERVAL]);
+announce_ticks(int8_t log_interval, uint32_t count) {
+    const uint32_t interval = interval_ticks((uint8_t)log_interval);
 
     return interval < ANNOUNCE_TICKS_MAX / count ? count * interval : ANNOUNCE_TICKS_MAX;
 }
@@ -280,29 +283,25 @@ set_state(ptp_clock_t *ptp, ptp_state_t state, uint32_t now) {
 }
 
 static void
-follow_ourselves(ptp_clock_t *ptp) {
+follow_ourselves(ptp_clock_t *ptp, ptp_state_t state, uint32_t now) {
+    memcpy(ptp->master_rank, ptp->rank, sizeof(ptp->master_rank));
+    memcpy(ptp->master_port_id, ptp->port_id, sizeof(ptp->master_port_id));
+    set_state(ptp, state, now);
+}
+
+void
+ptp_restart(ptp_clock_t *ptp, uint32_t now) {
+    memset(ptp->candidates, 0, sizeof(ptp->candidates));
+    follow_ourselves(ptp, PTP_LISTENING, now);
+}
+
+void
+ptp_init(ptp_clock_t *ptp, const uint8_t *mac_addr, int32_t is_slave_only, uint32_t now) {
     // The order is that of the best master clock algorithm: priority1, class, accuracy,
     // variance, priority2 and identity (IEEE 1588-2008 Clause 9.3.4). Our clock is a free
     // running one of unknown accuracy, and few others are worse.
     static const uint8_t rank[6] = {250, 248, 0xfe, 0xff, 0xff, 248};
 
-    memcpy(ptp->master_rank, rank, sizeof(rank));
-    memcpy(&ptp->master_rank[6], ptp->port_id, 8);
-    if (ptp->is_slave_only) {
-        ptp->master_rank[0] = 255;
-        ptp->master_rank[1] = 255;
-    }
-    memcpy(ptp->master_port_id, ptp->port_id, sizeof(ptp->master_port_id));
-}
-
-void
-ptp_restart(ptp_clock_t *ptp, uint32_t now) {
-    follow_ourselves(ptp);
-    set_state(ptp, PTP_LISTENING, now);
-}
-
-void
-ptp_init(ptp_clock_t *ptp, const uint8_t *mac_addr, int32_t is_slave_only, uint32_t now) {
     memset(ptp, 0, sizeof(*ptp));
     memcpy(&ptp->port_id[0], &mac_addr[0], 3);
     ptp->port_id[3] = 0xff;
@@ -310,43 +309,146 @@ ptp_init(ptp_clock_t *ptp, const uint8_t *mac_addr, int32_t is_slave_only, uint3
     memcpy(&ptp->port_id[5], &mac_addr[3], 3);
     ptp->port_id[9] = 1;
     ptp->is_slave_only = is_slave_only != 0;
+    memcpy(ptp->rank, rank, sizeof(rank));
+    memcpy(&ptp->rank[6], ptp->port_id, 8);
+    if (ptp->is_slave_only) {
+        ptp->rank[0] = 255;
+        ptp->rank[1] = 255;
+    }
     ptp->reference_ts = now;
     ptp_restart(ptp, now);
+}
+
+// False if more than so many of its Announce intervals have gone since the last
+static int32_t
+is_recent(const ptp_candidate_t *candidate, uint32_t now, uint32_t count) {
+    const uint32_t age = now - candidate->announce_ts;
+
+    return age < announce_ticks(candidate->log_interval, count) || (int32_t)age < 0;
+}
+
+// Returns how many are left
+static uint32_t
+expire_candidates(ptp_clock_t *ptp, uint32_t now) {
+    uint32_t count = 0;
+
+    for (uint32_t i = 0; i < PTP_MAX_CANDIDATES; i++) {
+        ptp_candidate_t *candidate = &ptp->candidates[i];
+
+        if (candidate->announce_count && !is_recent(candidate, now, ANNOUNCE_WINDOW))
+            candidate->announce_count = 0;
+        count += candidate->announce_count != 0;
+    }
+    return count;
+}
+
+static void
+follow_candidate(ptp_clock_t *ptp, ptp_candidate_t *candidate, uint32_t now) {
+    memcpy(ptp->master_port_id, candidate->port_id, sizeof(ptp->master_port_id));
+    memcpy(ptp->master_rank, candidate->rank, sizeof(ptp->master_rank));
+    ptp->announce_ts = candidate->announce_ts;
+    ptp->announce_timeout = announce_ticks(candidate->log_interval, ANNOUNCE_TIMEOUTS);
+    candidate->announce_count = 0;
+    // we remain locked, and coast, if the new master keeps the same time
+    set_state(ptp, PTP_SLAVE, now);
+}
+
+// The best of those that have qualified, if it is better than `rank`, or if that is NULL
+static ptp_candidate_t *
+best_candidate(ptp_clock_t *ptp, const uint8_t *rank, uint32_t now) {
+    ptp_candidate_t *best = NULL;
+
+    for (uint32_t i = 0; i < PTP_MAX_CANDIDATES; i++) {
+        ptp_candidate_t *candidate = &ptp->candidates[i];
+
+        // one that we would leave at once is of no use
+        if (candidate->announce_count < 2 || !is_recent(candidate, now, ANNOUNCE_TIMEOUTS))
+            continue;
+        if (!rank || memcmp(candidate->rank, rank, sizeof(candidate->rank)) < 0) {
+            best = candidate;
+            rank = candidate->rank;
+        }
+    }
+    return best;
+}
+
+// Notes an Announce of a master that we do not follow. Returns it if it has qualified, with a
+// second Announce within the window. Each has a place of its own, and the best are kept: one
+// that announces too seldom to qualify must not keep the others out.
+static ptp_candidate_t *
+note_candidate(ptp_clock_t *ptp, const uint8_t *data, int32_t is_usable, uint32_t ts) {
+    const uint8_t *port_id = &data[OFFSET_PORT_ID], *rank = &data[OFFSET_RANK];
+    const uint16_t sequence = (uint16_t)read_16(&data[OFFSET_SEQUENCE]);
+    ptp_candidate_t *place = NULL;
+
+    for (uint32_t i = 0; i < PTP_MAX_CANDIDATES; i++) {
+        ptp_candidate_t *candidate = &ptp->candidates[i];
+
+        if (candidate->announce_count && memcmp(candidate->port_id, port_id, sizeof(candidate->port_id)) == 0) {
+            if (candidate->sequence == sequence)
+                return NULL; // the network repeated it
+            place = candidate;
+            break;
+        }
+        // else one that is unused, or the worst
+        if (!place || (place->announce_count && (!candidate->announce_count ||
+                                                 memcmp(candidate->rank, place->rank, sizeof(place->rank)) > 0)))
+            place = candidate;
+    }
+
+    const int32_t is_known = place->announce_count && memcmp(place->port_id, port_id, sizeof(place->port_id)) == 0;
+
+    // if it is worse than us, we would rather be master
+    if (!is_usable || (!ptp->is_slave_only && memcmp(rank, ptp->rank, sizeof(ptp->rank)) > 0)) {
+        if (is_known)
+            place->announce_count = 0;
+        return NULL;
+    }
+    if (!is_known) {
+        if (place->announce_count && memcmp(rank, place->rank, sizeof(place->rank)) >= 0)
+            return NULL;
+        memcpy(place->port_id, port_id, sizeof(place->port_id));
+        place->announce_count = 0;
+    }
+    memcpy(place->rank, rank, sizeof(place->rank));
+    place->sequence = sequence;
+    place->log_interval = (int8_t)data[OFFSET_LOG_INTERVAL];
+    place->announce_ts = ts;
+    if (place->announce_count < 2)
+        place->announce_count++;
+    return place->announce_count == 2 ? place : NULL;
 }
 
 static void
 receive_announce(ptp_clock_t *ptp, const uint8_t *data, uint32_t ts) {
     const uint8_t *port_id = &data[OFFSET_PORT_ID], *rank = &data[OFFSET_RANK];
-    const int32_t is_master = ptp->state == PTP_SLAVE && memcmp(port_id, ptp->master_port_id, 10) == 0;
+    const int32_t is_slave = ptp->state == PTP_SLAVE;
+    // one that stands by, or that follows us, is no master
+    const int32_t is_usable = !(data[OFFSET_FLAGS] & FLAG_ALTERNATE_MASTER) &&
+                              memcmp(&rank[6], ptp->port_id, 8) != 0 &&
+                              read_16(&data[OFFSET_STEPS_REMOVED]) < 255;
+    ptp_candidate_t *candidate;
 
-    // one that follows us is no master
-    if (memcmp(&rank[6], ptp->port_id, 8) == 0 || read_16(&data[OFFSET_STEPS_REMOVED]) >= 255)
-        return;
-
-    const int32_t order = memcmp(rank, ptp->master_rank, sizeof(ptp->master_rank));
-
-    if (is_master) {
-        // it may now be worse than another, or than us
-        memcpy(ptp->master_rank, rank, sizeof(ptp->master_rank));
-        if (order > 0 && !ptp->is_slave_only) {
-            follow_ourselves(ptp);
-            if (memcmp(rank, ptp->master_rank, sizeof(ptp->master_rank)) > 0) {
-                set_state(ptp, PTP_MASTER, ts);
-                return;
-            }
-            memcpy(ptp->master_port_id, port_id, sizeof(ptp->master_port_id));
-            memcpy(ptp->master_rank, rank, sizeof(ptp->master_rank));
-        }
-    } else if (order < 0 || (ptp->is_slave_only && ptp->state != PTP_SLAVE)) {
-        memcpy(ptp->master_port_id, port_id, sizeof(ptp->master_port_id));
-        memcpy(ptp->master_rank, rank, sizeof(ptp->master_rank));
-        // we remain locked, and coast, if the new master keeps the same time
-        set_state(ptp, PTP_SLAVE, ts);
-    } else {
+    if (!is_slave || memcmp(port_id, ptp->master_port_id, sizeof(ptp->master_port_id)) != 0) {
+        candidate = note_candidate(ptp, data, is_usable, ts);
+        if (candidate && (!is_slave || memcmp(rank, ptp->master_rank, sizeof(ptp->master_rank)) < 0))
+            follow_candidate(ptp, candidate, ts);
         return;
     }
+    if (!is_usable)
+        return;
+
+    memcpy(ptp->master_rank, rank, sizeof(ptp->master_rank));
     ptp->announce_ts = ts;
-    ptp->announce_timeout = announce_ticks(data, ANNOUNCE_TIMEOUTS);
+    ptp->announce_timeout = announce_ticks((int8_t)data[OFFSET_LOG_INTERVAL], ANNOUNCE_TIMEOUTS);
+
+    // it may now be worse than another, or than us
+    candidate = best_candidate(ptp, rank, ts);
+    if (candidate) {
+        follow_candidate(ptp, candidate, ts);
+    } else if (!ptp->is_slave_only && memcmp(rank, ptp->rank, sizeof(ptp->rank)) > 0) {
+        follow_ourselves(ptp, PTP_MASTER, ts);
+    }
 }
 
 void
@@ -505,9 +607,13 @@ ptp_poll(ptp_clock_t *ptp, uint32_t now, ptp_message_t *message) {
     if (now - ptp->reference_ts > REFERENCE_MAX_AGE && (int32_t)(now - ptp->reference_ts) > 0)
         set_reference(ptp, now, time_at(ptp, now));
 
+    const uint32_t count = expire_candidates(ptp, now);
+
     switch (ptp->state) {
     case PTP_LISTENING:
-        if (!ptp->is_slave_only && now - ptp->state_since >= ANNOUNCE_TIMEOUTS * ANNOUNCE_INTERVAL)
+        // the second Announce of a better master may yet come, but we do not wait for ever
+        if (!ptp->is_slave_only &&
+            now - ptp->state_since >= ANNOUNCE_TIMEOUTS * ANNOUNCE_INTERVAL + (count ? (uint32_t)ANNOUNCE_TICKS_MAX : 0))
             set_state(ptp, PTP_MASTER, now);
         return 0;
 
@@ -520,7 +626,12 @@ ptp_poll(ptp_clock_t *ptp, uint32_t now, ptp_message_t *message) {
     case PTP_SLAVE:
         if (now - ptp->announce_ts > ptp->announce_timeout && (int32_t)(now - ptp->announce_ts) > 0) {
             // it is gone. if there is no other, others will follow us, at its time
-            ptp_restart(ptp, now);
+            ptp_candidate_t *candidate = best_candidate(ptp, NULL, now);
+
+            if (candidate)
+                follow_candidate(ptp, candidate, now);
+            else
+                follow_ourselves(ptp, PTP_LISTENING, now);
             return 0;
         }
         if (ptp->is_locked && now - ptp->last_sync_ts > 10 * SECOND && (int32_t)(now - ptp->last_sync_ts) > 0)
