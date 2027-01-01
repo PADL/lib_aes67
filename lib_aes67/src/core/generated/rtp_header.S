@@ -32,6 +32,7 @@ _ZN4padl3rtp9parse_rtpENSt3__14spanIKhLj4294967295EEE:
 	ldaw r0, sp[8]
 	mkmsk r1, 2
 	bl _ZN9statusbar15make_error_codeENS_11BufferErrorE
+	ldw r0, sp[8]
 	bu .LBB0_2
 .LBB0_3:
 	ldc r6, 0

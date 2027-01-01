@@ -66,7 +66,18 @@ core_user_test() {
 }
 session() { core_user_test session_test "$lib/manager/aes67_session.c"; }
 receiver() { core_user_test receiver_test "$lib/rtp/rtp_receiver.c" "$lib/rtp/audio_ring.c" "$lib/clock/media_clock.c"; }
-ptp() { c_test ptp_test "$lib/ptp/ptp.c"; }
+ptp() {
+  echo "== ptp_test, on the host"
+  mkdir "$tmp/ptp" && cd "$tmp/ptp"
+  "$CC" -std=gnu11 -Wall -Wextra "${sanitize[@]}" -I"$lib"/{clock,ptp} -c "$here/ptp_test.c"
+  for source in "$here/../core/aes67_ptp.cpp" "$aes67"/padl/ptp/ptp_{best_master,clock,estimator,message}.cpp \
+    "$core"/statusbar/buffer/buffer_error.cpp; do
+    "$CXX" "${cxx[@]}" -I"$lib"/{clock,ptp} -c "$source" -o "$(basename "$source").o" &
+  done
+  wait
+  "$CXX" -stdlib=libc++ "${sanitize[@]}" ./*.o -lm -o ptp_test
+  ./ptp_test
+}
 
 core_on_xs2a() {
   echo "== C++ core, on XS2A in xsim"

@@ -257,14 +257,14 @@ _ZN4padl3sap16parse_sap_packetENSt3__14spanIKhLj4294967295EEE:
 	ldc r2, 26
 	mov r1, r7
 	bl memset
-	ldw r9, sp[2]
-	ldw r6, sp[3]
+	ldw r6, sp[2]
+	ldw r9, sp[3]
 	stw r7, sp[25]
 	stw r7, sp[24]
-	stw r6, sp[19]
-	stw r9, sp[18]
-	stw r6, sp[21]
-	stw r9, sp[20]
+	stw r9, sp[19]
+	stw r6, sp[18]
+	stw r9, sp[21]
+	stw r6, sp[20]
 	stw r7, sp[22]
 	bl _ZNSt3__115system_categoryEv
 	stw r0, sp[23]
@@ -337,23 +337,23 @@ _ZN4padl3sap16parse_sap_packetENSt3__14spanIKhLj4294967295EEE:
 	ldw r0, sp[19]
 	ldw r1, sp[21]
 	sub r0, r0, r1
-	sub r1, r6, r0
-	add r2, r9, r0
-	stw r2, sp[24]
+	sub r1, r9, r0
+	add r0, r6, r0
+	stw r0, sp[24]
 	stw r1, sp[25]
-	eq r0, r6, r0
-	mov r9, r5
-	bt r0, .LBB5_12
 	ldaw r11, cp[.L.str.2]
 	mov r1, r11
 	ldaw r0, sp[24]
 	bl _ZNKSt3__117basic_string_viewIcNS_11char_traitsIcEEE11starts_withB8nn200100EPKc
+	mov r9, r5
 	bt r0, .LBB5_12
 	ldaw r11, cp[.L.str]
 	mov r1, r11
 	ldaw r0, sp[24]
 	bl _ZNKSt3__117basic_string_viewIcNS_11char_traitsIcEEE11starts_withB8nn200100EPKc
 	bt r0, .LBB5_12
+	ldw r0, sp[25]
+	bf r0, .LBB5_12
 	ldaw r0, sp[24]
 	ldc r1, 0
 	mov r2, r1
