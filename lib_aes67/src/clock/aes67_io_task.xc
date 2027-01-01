@@ -153,6 +153,11 @@ aes67_io_task(server interface aes67_media_control_if i_media,
                 publish_clock(ptp, rate, adjust, map);
             }
             break;
+        case i_media.set_link_offset(uint32_t link_offset_us):
+#if NUM_AES67_RECEIVERS != 0
+            aes67_receivers_set_link_offset(link_offset_us);
+#endif
+            break;
         case i_media.get_media_clock_info(void) -> aes67_media_clock_info_t info:
             info.active = map.valid;
             info.rate = rate;

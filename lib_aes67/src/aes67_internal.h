@@ -88,6 +88,10 @@ extern "C" {
 // by the IO task; a null session stops it
 void aes67_receiver_configure(int32_t id, AES67_PTR(const aes67_core_session_t) session);
 uint8_t aes67_receiver_state(int32_t id);
+void aes67_receivers_set_link_offset(uint32_t link_offset_us);
+#ifdef __XC__
+uint32_t aes67_rx_ring_max_link_offset(uint32_t rate); // audio_ring.h is not for XC
+#endif
 
 // by the receiver task
 #define AES67_RECEIVER_POLL_TIME (XS1_TIMER_KHZ) // 1 ms

@@ -22,6 +22,7 @@ typedef struct _receiver {
     // written by the receiver
     volatile uint32_t state;        // aes67_stream_state_t
     volatile uint32_t link_offset;  // frames
+    uint32_t link_offset_us;        // that which link_offset was made from
     uint32_t seen_version;
     uint32_t active;
     uint32_t last_packet;
@@ -31,6 +32,8 @@ typedef struct _receiver {
 } receiver_t;
 
 static receiver_t receivers[NUM_AES67_RECEIVERS];
+// written by the IO task
+static volatile uint32_t link_offset_us = AES67_LINK_OFFSET_US;
 
 void
 aes67_receiver_configure(int32_t id, const aes67_core_session_t *session) {
@@ -53,6 +56,28 @@ aes67_receiver_state(int32_t id) {
     return receiver->version == receiver->seen_version ? receiver->state : AES67_STREAM_STATE_UPDATING;
 }
 
+void
+aes67_receivers_set_link_offset(uint32_t new_link_offset_us) {
+    link_offset_us = new_link_offset_us;
+}
+
+// The ring's generation is made one the clock does not have, so nothing is read or written
+// until aes67_receivers_poll() has cleared it.
+static void
+silence(receiver_t *receiver) {
+    receiver->ring.channel_count = 0;
+    receiver->ring.cleared = aes67_media_clock.generation - 1;
+}
+
+static void
+update_link_offset(receiver_t *receiver) {
+    const aes67_core_session_t *session = &receiver->current;
+
+    receiver->link_offset_us = link_offset_us;
+    receiver->link_offset =
+        aes67_rx_ring_link_offset(receiver->link_offset_us, session->packet_time_us, session->sample_rate);
+}
+
 static void
 update_session(receiver_t *receiver) {
     const uint32_t version = receiver->version;
@@ -68,19 +93,12 @@ update_session(receiver_t *receiver) {
 
     aes67_core_session_t *session = &receiver->current;
 
-    // the generation is one the clock does not have, so nothing is read or written until
-    // poll_receiver() has cleared the ring
-    receiver->ring.channel_count = 0;
-    receiver->ring.cleared = aes67_media_clock.generation - 1;
+    silence(receiver);
     receiver->active = session->sample_rate != 0;
 
     if (receiver->active) {
-        uint32_t delay_us = AES67_LINK_OFFSET_US;
-
-        if (session->packet_time_us > 1000)
-            delay_us += session->packet_time_us - 1000;
         aes67_core_receiver_init(&receiver->core, session);
-        receiver->link_offset = (session->sample_rate / 100) * delay_us / 10000;
+        update_link_offset(receiver);
         receiver->state = AES67_STREAM_STATE_POTENTIAL;
     } else {
         receiver->state = AES67_STREAM_STATE_DISABLED;
@@ -97,6 +115,10 @@ aes67_receivers_poll(uint32_t now) {
         update_session(receiver);
         if (!receiver->active)
             continue;
+        if (receiver->link_offset_us != link_offset_us) {
+            silence(receiver);
+            update_link_offset(receiver);
+        }
 
         // what was received by a clock that has since jumped is in the wrong place
         if (receiver->ring.cleared != generation) {

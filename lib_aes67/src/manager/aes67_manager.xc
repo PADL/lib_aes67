@@ -12,6 +12,7 @@ static const xtcp_ipaddr_t sap_mcast_group = {239, 255, 255, 255};
 static const uint8_t all_hosts_mac[MACADDR_NUM_BYTES] = {0x01, 0x00, 0x5e, 0x00, 0x00, 0x01};
 
 static uint32_t sample_rate = AES67_DEFAULT_SAMPLE_RATE;
+static uint32_t link_offset = AES67_LINK_OFFSET_US;
 
 /*
  * Event state for hosts: the last values handed out, so only changes are
@@ -171,7 +172,7 @@ static void fast_connect_store(void) {
 
     memset(&buffer, 0, sizeof(buffer));
     unsafe {
-        aes67_fast_connect_save(receiver_slots, &buffer.image);
+        aes67_fast_connect_save(receiver_slots, link_offset, &buffer.image);
     }
     // spare the flash what it has already
     for (uint32_t i = 0; i < AES67_FAST_CONNECT_PAGES && is_stored; i++)
@@ -192,6 +193,30 @@ static void fast_connect_store(void) {
             return;
         }
     }
+}
+
+// false if nothing is stored
+static int fast_connect_load(fast_connect_buffer_t &buffer) {
+    int is_valid = 0;
+
+    if (fl_getPageSize() != AES67_FLASH_PAGE_SIZE)
+        return 0;
+    for (uint32_t i = 0; i < AES67_FAST_CONNECT_PAGES; i++)
+        if (fl_readDataPage(i, buffer.pages[i]) != 0)
+            return 0;
+    unsafe {
+        is_valid = aes67_fast_connect_is_valid(&buffer.image);
+    }
+    return is_valid;
+}
+
+static void link_offset_restore(client interface aes67_media_control_if i_media) {
+    fast_connect_buffer_t buffer;
+
+    if (!fast_connect_load(buffer))
+        return;
+    link_offset = buffer.image.link_offset_us;
+    i_media.set_link_offset(link_offset);
 }
 #endif
 
@@ -244,16 +269,9 @@ static void fast_connect_start(client xtcp_if i_xtcp,
     for (int32_t id = 0; id < NUM_AES67_RECEIVERS; id++)
         if (receiver_slots[id].has_session || receiver_slots[id].subscription[0] != '\0')
             return;
-    if (fl_getPageSize() != AES67_FLASH_PAGE_SIZE)
+    if (!fast_connect_load(buffer))
         return;
-
-    for (uint32_t i = 0; i < AES67_FAST_CONNECT_PAGES; i++)
-        if (fl_readDataPage(i, buffer.pages[i]) != 0)
-            return;
-    unsafe {
-        if (!aes67_fast_connect_restore(&buffer.image, receiver_slots))
-            return;
-    }
+    memcpy(receiver_slots, buffer.image.slots, sizeof(receiver_slots));
     for (int32_t id = 0; id < NUM_AES67_RECEIVERS; id++) {
         if (!receiver_slots[id].has_session)
             continue;
@@ -544,6 +562,7 @@ aes67_manager(server interface aes67_interface i_aes67[num_aes67_clients],
     int status_timeout;
     uint32_t periods = 0;
     int has_fast_connected = 0;
+    int is_link_offset_unsaved = 0;
     ethernet_macaddr_filter_t all_hosts_filter;
 
 #if AES67_FAST_CONNECT_ENABLED
@@ -552,6 +571,9 @@ aes67_manager(server interface aes67_interface i_aes67[num_aes67_clients],
     } else if (fl_connect(qspi_ports)) {
         fail("Could not connect to flash");
     }
+#if NUM_AES67_RECEIVERS != 0
+    link_offset_restore(i_media);
+#endif
 #endif
 
     sap_timer :> sap_timeout;
@@ -603,6 +625,8 @@ aes67_manager(server interface aes67_interface i_aes67[num_aes67_clients],
                     has_fast_connected = 1;
 #if NUM_AES67_RECEIVERS != 0 && AES67_FAST_CONNECT_ENABLED
                     fast_connect_start(i_xtcp, i_eth_cfg, i_media, periods);
+                    if (is_link_offset_unsaved)
+                        fast_connect_store();
 #endif
                 }
 #if NUM_AES67_SENDERS != 0
@@ -763,6 +787,33 @@ aes67_manager(server interface aes67_interface i_aes67[num_aes67_clients],
 #if NUM_AES67_SENDERS != 0
             senders_refresh(i_xtcp, i_media, sap_tx_socket, 0);
 #endif
+            status = AES67_STATUS_OK;
+            break;
+
+        case i_aes67[size_t i].set_link_offset(uint32_t link_offset_us) -> aes67_status_t status:
+            if (link_offset_us > aes67_rx_ring_max_link_offset(sample_rate)) {
+                status = AES67_STATUS_INVALID_LINK_OFFSET;
+                break;
+            }
+            status = AES67_STATUS_OK;
+            if (link_offset_us == link_offset)
+                break;
+            link_offset = link_offset_us;
+            i_media.set_link_offset(link_offset);
+#if NUM_AES67_RECEIVERS != 0 && AES67_FAST_CONNECT_ENABLED
+            // until fast connect has read the sessions, this would erase them
+            if (has_fast_connected)
+                fast_connect_store();
+            else
+                is_link_offset_unsaved = 1;
+#endif
+            break;
+
+        case i_aes67[size_t i].get_link_offset_info(aes67_link_offset_info_t &info) -> aes67_status_t status:
+            const uint32_t max_link_offset = aes67_rx_ring_max_link_offset(sample_rate);
+
+            info.link_offset_us = link_offset < max_link_offset ? link_offset : max_link_offset;
+            info.max_link_offset_us = max_link_offset;
             status = AES67_STATUS_OK;
             break;
 

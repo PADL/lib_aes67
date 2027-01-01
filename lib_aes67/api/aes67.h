@@ -28,9 +28,12 @@
 // enable metering API
 
 // AES67_LINK_OFFSET_US=N
-// how long after its own time a sample is heard, for packets of up to 1 ms; that of
-// longer packets is extended by the difference. it must exceed the packet time plus the
-// network's delay and jitter
+// the link offset to start with: how long after its packet is complete a sample is heard, a
+// packet of less than 1 ms counting as 1 ms. it must exceed the network's delay and jitter
+
+// AES67_RX_RING_FRAMES=N
+// the size of each receiver's buffer, a power of two; a frame takes 32 octets. it limits the
+// link offset: 1024 allows 20 ms at 48 kHz, and 9.3 ms at 96 kHz
 
 // NUM_AES67_RECEIVERS=N
 // number of AES67 receivers
@@ -56,6 +59,10 @@
 
 #ifndef AES67_LINK_OFFSET_US
 #define AES67_LINK_OFFSET_US 3000
+#endif
+
+#ifndef AES67_RX_RING_FRAMES
+#define AES67_RX_RING_FRAMES 1024
 #endif
 
 // Of the streams received; what a session description does not say is 1 ms. We send packets of
@@ -107,6 +114,7 @@ typedef enum _aes67_status {
     AES67_STATUS_INVALID_IP_CHECKSUM,
     AES67_STATUS_INVALID_PTP_ADDRESS,
     AES67_STATUS_RTP_PACKET_TOO_OLD,
+    AES67_STATUS_INVALID_LINK_OFFSET,
     AES67_STATUS_UNKNOWN_ERROR = 0xff
 } aes67_status_t;
 
@@ -125,6 +133,12 @@ typedef struct _aes67_media_clock_info {
     uint32_t lock_counter;   // times the word clock settled on the PTP clock
     uint32_t unlock_counter; // and lost it
 } aes67_media_clock_info_t;
+
+// of every receiver, as their streams may be mixed
+typedef struct _aes67_link_offset_info {
+    uint32_t link_offset_us;
+    uint32_t max_link_offset_us; // at the media clock's rate
+} aes67_link_offset_info_t;
 
 #define AES67_SESSION_NAME_MAX 32
 // the longest SDP string handled; hosts size their SDP transfers by it
@@ -245,6 +259,9 @@ interface aes67_interface {
     aes67_status_t get_media_clock_info(aes67_media_clock_info_t &info);
 
     aes67_status_t set_sample_rate(uint32_t rate);
+    // a change silences the receivers for about the new offset; fast connect remembers it
+    aes67_status_t set_link_offset(uint32_t link_offset_us);
+    aes67_status_t get_link_offset_info(aes67_link_offset_info_t &info);
     aes67_status_t get_receiver_info(int16_t id, aes67_stream_endpoint_info_t &info);
     aes67_status_t get_sender_info(int16_t id, aes67_stream_endpoint_info_t &info);
     // the SDP in effect for a subscribed receiver / advertising sender, else ""
@@ -281,6 +298,7 @@ interface aes67_media_control_if {
     uint8_t get_receiver_state(int32_t id);
     uint8_t get_sender_state(int32_t id);
     void set_sample_rate(uint32_t rate);
+    void set_link_offset(uint32_t link_offset_us);
     aes67_media_clock_info_t get_media_clock_info(void);
     aes67_time_source_info_t get_time_source_info(void);
 };

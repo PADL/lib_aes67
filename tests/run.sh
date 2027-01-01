@@ -48,18 +48,24 @@ c_test() {
 }
 
 clock() { c_test clock_test "$lib/clock/media_clock.c" "$lib/rtp/audio_ring.c"; }
-session() {
-  echo "== session_test, on the host"
-  mkdir "$tmp/session" && cd "$tmp/session"
+# Of those that use the library's API, with the C++ core. Its state is aligned as an XS2A needs, which is
+# less than a host's.
+core_user_test() {
+  local name=$1
+  shift
+  echo "== $name, on the host"
+  mkdir "$tmp/$name" && cd "$tmp/$name"
   "$CC" -std=gnu11 -Wall -Wextra "${sanitize[@]}" -I"$here/stubs" -I"$lib/../api" -I"$lib" -I"$lib"/{clock,core,manager,rtp} \
-    -c "$here/session_test.c" "$lib/manager/aes67_session.c"
+    -c "$here/$name.c" "$@"
   for source in "$here"/../core/aes67_{text,stream}.cpp "${statusbar[@]}"; do
-    "$CXX" "${cxx[@]}" -c "$source" -o "$(basename "$source").o" &
+    "$CXX" "${cxx[@]}" -fno-sanitize=alignment -c "$source" -o "$(basename "$source").o" &
   done
   wait
-  "$CXX" -stdlib=libc++ "${sanitize[@]}" ./*.o -o session_test
-  ./session_test
+  "$CXX" -stdlib=libc++ "${sanitize[@]}" ./*.o -o "$name"
+  "./$name"
 }
+session() { core_user_test session_test "$lib/manager/aes67_session.c"; }
+receiver() { core_user_test receiver_test "$lib/rtp/rtp_receiver.c" "$lib/rtp/audio_ring.c" "$lib/clock/media_clock.c"; }
 ptp() { c_test ptp_test "$lib/ptp/ptp.c"; }
 
 core_on_xs2a() {
@@ -85,7 +91,7 @@ reference() {
 reference_48000() { reference 48000; }
 reference_88200() { reference 88200; }
 
-tests=(core_on_host clock session ptp)
+tests=(core_on_host clock session receiver ptp)
 if command -v xcc >/dev/null; then
   tests+=(core_on_xs2a reference_48000 reference_88200)
 else

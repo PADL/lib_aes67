@@ -9,7 +9,7 @@ This version has received several streams at 48 kHz on a board. At 96 kHz, and f
 - **Streams:** 1 to 8 channels of L16, L24, L32 or AM824, at multiples of 44.1 and 48 kHz.
 - **Packet times:** a received stream's is that which its SDP gives, or 1 ms if it gives none. It may be 250 µs or longer, and a packet must fit in an Ethernet frame. We send 1 ms packets, or if those would not fit, 250 µs: eight channels of L24 at 96 kHz need that.
 - **Clock:** the media clock is derived from PTP (IEEE 1588-2008 over UDP, with end-to-end delays) whether or not there is a stream. `aes67_io_task()` outputs a square wave of 960 Hz (882 Hz for multiples of 44.1 kHz) for a PLL to multiply up to the word clock, and steers it so that the word clock's edges fall where PTP has them.
-- **Latency:** a sample is heard `AES67_LINK_OFFSET_US` (3 ms) after its own time. For packets longer than 1 ms, that grows by the difference.
+- **Link offset:** a sample is heard this long after its packet is complete, a packet of less than 1 ms counting as 1 ms. At the 3 ms to begin with, that is 4 ms after the sample's own time. `set_link_offset()` changes it for every receiver: to at most 20 ms at 48 kHz, or 9.3 ms at 96 kHz, unless `AES67_RX_RING_FRAMES` is made larger. With fast connect, it is remembered.
 - **Discovery:** sessions are announced and found by SAP. A subscription is by session name.
 
 ## Tasks
