@@ -501,6 +501,9 @@ ptp_poll(ptp_clock_t *ptp, uint32_t now, ptp_message_t *message) {
         return 0;
 
     case PTP_MASTER:
+        // once settled we remain so, although the timer wraps
+        if (now - ptp->state_since > MASTER_SETTLE_TIME && (int32_t)(now - ptp->state_since) > 0)
+            ptp->state_since = now - MASTER_SETTLE_TIME;
         return poll_master(ptp, now, message);
 
     case PTP_SLAVE:
