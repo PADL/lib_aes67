@@ -55,7 +55,7 @@ example_application(client interface aes67_interface aes67) {
     // both wait for what they need: the first for the session to be announced
     status = aes67.subscribe(0, EXAMPLE_SUBSCRIBE_TO);
     debug_printf("receiving \"%s\": status %d\n", EXAMPLE_SUBSCRIBE_TO, status);
-    status = aes67.advertise(0, name, group, 3, EXAMPLE_CHANNELS);
+    status = aes67.advertise(0, name, group, 24, EXAMPLE_CHANNELS);
     debug_printf("sending \"%s\": status %d\n", name, status);
 
     while (1) {

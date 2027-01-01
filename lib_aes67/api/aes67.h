@@ -251,7 +251,7 @@ interface aes67_interface {
     aes67_status_t advertise(int16_t id,
                              const char session_name[],
                              uint8_t ip_addr[4],
-                             uint32_t sample_size,
+                             uint32_t sample_size,   // bits per sample
                              uint32_t channel_count);
     aes67_status_t unadvertise(int16_t id);
 
