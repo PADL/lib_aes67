@@ -391,8 +391,8 @@ aes67_core_parse_sdp:
 	mov r2, r8
 	bl __lshrdi3
 	st8 r0, r4[r7]
-	sub r8, r8, 8
 	add r4, r4, 1
+	sub r8, r8, 8
 	bu .LBB0_58
 	.cc_bottom aes67_core_parse_sdp.function
 .Lfunc_end0:
@@ -470,90 +470,81 @@ _ZN4padl3sdp5MediaC2ERKS1_:
 .Lfunc_end2:
 	.size	_ZN4padl3sdp5MediaC2ERKS1_, .Lfunc_end2-_ZN4padl3sdp5MediaC2ERKS1_
 
-	.section	.cp.rodata.cst4,"aMc",@progbits,4
-	.p2align	2
-.LCPI3_0:
-	.long	4294967289
-.LCPI3_1:
-	.long	4294967288
-	.text
 	.weak	_ZN4padl3sdp5Media6preferENS0_8EncodingE
 	.p2align	1
 	.type	_ZN4padl3sdp5Media6preferENS0_8EncodingE,@function
 	.cc_top _ZN4padl3sdp5Media6preferENS0_8EncodingE.function,_ZN4padl3sdp5Media6preferENS0_8EncodingE
 	.p2align 2
 _ZN4padl3sdp5Media6preferENS0_8EncodingE:
-	ENTSP_lu6 10
-	stw r4, sp[8]
-	stw r5, sp[7]
-	stw r6, sp[6]
-	stw r7, sp[5]
-	stw r8, sp[4]
-	stw r9, sp[3]
-	stw r10, sp[2]
-	mov r2, r0
-	mkmsk r11, 2
-	ld8u r3, r2[r11]
-	eq r4, r3, r1
-	mkmsk r0, 1
-	bt r4, .LBB3_8
-	ldc r4, 48
-	ld8u r4, r2[r4]
-	lsu r5, r4, r11
-	bt r5, .LBB3_3
-	mov r4, r11
-.LBB3_3:
-	ldaw r11, r2[5]
-	ldc r5, 12
-	mul r6, r4, r5
-	ldc r5, 0
-	ldw r4, cp[.LCPI3_0]
-	bf r6, .LBB3_5
-.LBB3_6:
-	ld8u r7, r11[r4]
-	eq r7, r7, r1
-	bt r7, .LBB3_7
-	ldaw r11, r11[3]
-	ldaw r6, r6[-3]
-	bt r6, .LBB3_6
-.LBB3_5:
-	mov r0, r5
-	bu .LBB3_8
+	ENTSP_lu6 0
+	extsp 8
+	stw r4, sp[6]
+	stw r5, sp[5]
+	stw r6, sp[4]
+	stw r7, sp[3]
+	stw r8, sp[2]
+	stw r9, sp[1]
+	stw r10, sp[0]
+	mkmsk r2, 2
+	ld8u r3, r0[r2]
+	eq r11, r3, r1
+	bf r11, .LBB3_2
+	mkmsk r2, 1
+	bu .LBB3_9
+.LBB3_2:
+	ldc r11, 48
+	ld8u r4, r0[r11]
+	lsu r11, r4, r2
+	bt r11, .LBB3_4
+	mov r4, r2
+.LBB3_4:
+	ldaw r11, r0[3]
+	ldc r2, 12
+	mul r5, r4, r2
+	ldc r4, 0
+	mkmsk r2, 1
+	bf r5, .LBB3_6
 .LBB3_7:
-	ldc r5, 2
-	ld8u r5, r2[r5]
-	stw r5, sp[0]
-	ldw r5, r2[1]
-	stw r5, sp[1]
-	add r8, r2, 8
-	ldc r9, 0
-	ld16s r10, r8[r9]
-	ldw r6, cp[.LCPI3_1]
-	ld8u r5, r11[r6]
-	ldc r7, 2
-	st8 r5, r2[r7]
-	mkmsk r5, 2
-	st8 r1, r2[r5]
-	sub r1, r11, 4
-	ldw r5, r1[0]
-	stw r5, r2[1]
-	ld16s r2, r11[r9]
-	st16 r2, r8[r9]
-	ldw r2, sp[0]
-	st8 r2, r11[r6]
-	st8 r3, r11[r4]
-	ldw r2, sp[1]
-	stw r2, r1[0]
-	st16 r10, r11[r9]
+	ld8u r6, r11[r2]
+	eq r6, r6, r1
+	bt r6, .LBB3_8
+	ldaw r11, r11[3]
+	ldaw r5, r5[-3]
+	bt r5, .LBB3_7
+.LBB3_6:
+	mov r2, r4
+	bu .LBB3_9
 .LBB3_8:
-	ldw r10, sp[2]
-	ldw r9, sp[3]
-	ldw r8, sp[4]
-	ldw r7, sp[5]
-	ldw r6, sp[6]
-	ldw r5, sp[7]
-	ldw r4, sp[8]
-	retsp 10
+	ldc r4, 2
+	ld8u r5, r0[r4]
+	ldw r6, r0[1]
+	add r7, r0, 8
+	ldc r8, 0
+	ld16s r9, r7[r8]
+	ld8u r10, r11[r8]
+	st8 r10, r0[r4]
+	mkmsk r4, 2
+	st8 r1, r0[r4]
+	ldw r1, r11[1]
+	stw r1, r0[1]
+	add r0, r11, 8
+	ld16s r1, r0[r8]
+	st16 r1, r7[r8]
+	st8 r5, r11[r8]
+	st8 r3, r11[r2]
+	stw r6, r11[1]
+	st16 r9, r0[r8]
+.LBB3_9:
+	mov r0, r2
+	ldw r10, sp[0]
+	ldw r9, sp[1]
+	ldw r8, sp[2]
+	ldw r7, sp[3]
+	ldw r6, sp[4]
+	ldw r5, sp[5]
+	ldw r4, sp[6]
+	ldaw sp, sp[8]
+	retsp 0
 	.cc_bottom _ZN4padl3sdp5Media6preferENS0_8EncodingE.function
 .Lfunc_end3:
 	.size	_ZN4padl3sdp5Media6preferENS0_8EncodingE, .Lfunc_end3-_ZN4padl3sdp5Media6preferENS0_8EncodingE
@@ -903,8 +894,8 @@ _Z12copy_addressRA4_hRKN9statusbar2ip11IPv4AddressE:
 	byterev r0, r0
 	shr r0, r0, r6
 	st8 r0, r5[r8]
-	sub r6, r6, 8
 	add r5, r5, 1
+	sub r6, r6, 8
 	bu .LBB10_1
 .LBB10_2:
 	ldw r8, sp[1]
@@ -3480,7 +3471,7 @@ _ZNSt3__16__itoa16__digits_base_10E:
 	.set	_ZN4padl3sdp5MediaC2ERKS1_.maxchanends,_ZN4padl3sdp15ReferenceClocksC2ERKS1_.maxchanends $M _ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC2ERKS5_.maxchanends $M memcpy.maxchanends $M 0
 	.globl	_ZN4padl3sdp5Media6preferENS0_8EncodingE.nstackwords
 	.weak	_ZN4padl3sdp5Media6preferENS0_8EncodingE.nstackwords
-	.set	_ZN4padl3sdp5Media6preferENS0_8EncodingE.nstackwords,10
+	.set	_ZN4padl3sdp5Media6preferENS0_8EncodingE.nstackwords,8
 	.globl	_ZN4padl3sdp5Media6preferENS0_8EncodingE.maxcores
 	.weak	_ZN4padl3sdp5Media6preferENS0_8EncodingE.maxcores
 	.set	_ZN4padl3sdp5Media6preferENS0_8EncodingE.maxcores,1

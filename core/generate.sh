@@ -62,7 +62,15 @@ jobs=()
 compile() {
   local name
   name=$(basename "$2" .cpp)
-  "$clang" "${flags[@]}" "$1" -S "$2" -o "$tmp/$name.s"
+  # The backend assumes that everything on the stack is aligned to a word. It rounds down the
+  # address of anything that is not, which can then overlap its neighbour.
+  "$clang" "${flags[@]}" "$1" -S -emit-llvm "$2" -o "$tmp/$name.in.ll"
+  sed -E 's/^( *%[^ ]+ = alloca .*, align )[12]($|,)/\14\2/' "$tmp/$name.in.ll" >"$tmp/$name.ll"
+  if grep -E ' = alloca ' "$tmp/$name.ll" | grep -vqE ', align ([48]|[1-9][0-9]+)($|,)'; then
+    echo "$name: an object on the stack is not aligned to a word" >&2
+    return 1
+  fi
+  "$clang" -target xcore "$1" -Xclang -disable-llvm-passes -S "$tmp/$name.ll" -o "$tmp/$name.s"
   python3 "$here/xs2a_asm.py" "$tmp/$name.s" "$tmp/$name.S"
 }
 for source in "${fast[@]}"; do compile -O2 "$source" & jobs+=($!); done

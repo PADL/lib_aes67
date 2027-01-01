@@ -24,19 +24,20 @@ _ZN4padl3rtp15parse_udp_frameENSt3__14spanIKhLj4294967295EEE:
 	stw r0, sp[10]
 	ldw r0, r1[1]
 	stw r0, sp[11]
-	ldaw r6, sp[12]
-	ldc r1, 0
+	ldaw r9, sp[12]
+	ldc r7, 0
 	ldc r2, 18
-	mov r0, r6
+	mov r0, r9
+	mov r1, r7
 	bl memset
 	ldw r10, sp[10]
-	ldw r8, sp[11]
-	stw r8, sp[20]
+	ldw r6, sp[11]
+	stw r6, sp[20]
 	stw r10, sp[19]
 	ldaw r4, sp[21]
 	ldaw r1, sp[19]
 	mov r0, r4
-	mov r2, r6
+	mov r2, r9
 	bl _ZN9statusbar4ieee8can_loadENSt3__14spanIKhLj4294967295EEEPKNS0_13EthernetFrameE
 	ldc r0, 8
 	stw r4, sp[9]
@@ -44,32 +45,27 @@ _ZN4padl3rtp15parse_udp_frameENSt3__14spanIKhLj4294967295EEE:
 	eq r0, r0, 1
 	bf r0, .LBB0_2
 	stw r10, sp[17]
-	stw r8, sp[18]
+	stw r6, sp[18]
 	ldaw r0, sp[17]
 	ldaw r1, sp[12]
 	bl _ZN9statusbar4ieee14load_uncheckedENSt3__14spanIKhLj4294967295EEEPNS0_13EthernetFrameE
-	sub r7, r8, r0
-	add r9, r0, r10
+	sub r4, r6, r0
+	add r8, r0, r10
 	bu .LBB0_3
 .LBB0_2:
 	ldw r0, sp[21]
-	mov r7, r8
-	mov r9, r10
+	mov r4, r6
+	mov r8, r10
 	bt r0, .LBB0_4
 .LBB0_3:
 	ldaw r0, sp[16]
-	ldc r1, 16
-	ld8u r1, r6[r1]
-	mkmsk r4, 1
-	ld8u r0, r0[r4]
-	shl r0, r0, 8
-	or r0, r0, r1
+	ld16s r0, r0[r7]
 	zext r0, 16
 	eq r0, r0, 8
 	bf r0, .LBB0_4
 	stw r5, sp[8]
 	ldc r0, 20
-	lsu r0, r7, r0
+	lsu r0, r4, r0
 	bf r0, .LBB0_6
 	ldaw r0, sp[21]
 	mkmsk r1, 2
@@ -78,7 +74,7 @@ _ZN4padl3rtp15parse_udp_frameENSt3__14spanIKhLj4294967295EEE:
 	bt r0, .LBB0_21
 	mkmsk r1, 1
 	ldc r0, 0
-	stw r7, sp[3]
+	stw r4, sp[3]
 	stw r0, sp[1]
 	mov r5, r0
 	stw r0, sp[6]
@@ -87,45 +83,43 @@ _ZN4padl3rtp15parse_udp_frameENSt3__14spanIKhLj4294967295EEE:
 	stw r0, sp[2]
 	bu .LBB0_9
 .LBB0_4:
-	ldc r0, 0
-	mov r1, r0
-	st8 r1, r5[r1]
+	st8 r7, r5[r7]
 	ldc r0, 40
-	st8 r1, r5[r0]
+	st8 r7, r5[r0]
 	bu .LBB0_36
 .LBB0_6:
-	ldc r0, 0
-	ld8u r0, r9[r0]
+	ld8u r0, r8[r7]
 	stw r0, sp[5]
-	ld8u r0, r9[r4]
+	mkmsk r0, 1
+	ld8u r0, r8[r0]
 	stw r0, sp[6]
 	ldc r0, 2
-	ld8u r0, r9[r0]
+	ld8u r0, r8[r0]
 	mkmsk r1, 2
-	ld8u r1, r9[r1]
+	ld8u r1, r8[r1]
 	shl r1, r1, 8
 	or r0, r1, r0
 	stw r0, sp[7]
 	ldc r0, 6
-	ld8u r0, r9[r0]
+	ld8u r0, r8[r0]
 	mkmsk r1, 3
-	ld8u r1, r9[r1]
+	ld8u r1, r8[r1]
 	shl r1, r1, 8
 	or r0, r1, r0
 	stw r0, sp[4]
 	ldc r0, 8
-	ld8u r0, r9[r0]
+	ld8u r0, r8[r0]
 	stw r0, sp[2]
 	ldc r0, 9
-	ld8u r5, r9[r0]
-	ldaw r0, r9[3]
+	ld8u r5, r8[r0]
+	ldaw r0, r8[3]
 	bl __misaligned_load
 	stw r0, sp[1]
-	ldaw r0, r9[4]
+	ldaw r0, r8[4]
 	bl __misaligned_load
-	ldaw r1, r7[-5]
+	ldaw r1, r4[-5]
 	stw r1, sp[3]
-	ldaw r9, r9[5]
+	ldaw r8, r8[5]
 	ldc r1, 17
 	eq r2, r5, r1
 	ldw r5, sp[5]
@@ -158,28 +152,29 @@ _ZN4padl3rtp15parse_udp_frameENSt3__14spanIKhLj4294967295EEE:
 	and r1, r1, r2
 	lsu r1, r3, r1
 	bt r1, .LBB0_21
-	lsu r1, r7, r3
+	lsu r1, r4, r3
 	bt r1, .LBB0_21
 	shl r5, r5, 2
 	zext r5, 8
 	bf r5, .LBB0_21
 	stw r3, sp[7]
-	add r1, r6, 6
+	add r1, r9, 6
 	stw r1, sp[5]
-	sub r1, r8, r7
+	sub r1, r6, r4
 	add r2, r10, r1
-	mkmsk r3, 32
-	ldc r1, 0
+	mkmsk r3, 1
+	mkmsk r11, 32
+	mov r1, r7
 .LBB0_17:
-	add r11, r2, r4
-	ld8u r11, r11[r3]
-	shl r11, r11, 8
-	ld8u r7, r2[r4]
-	or r11, r11, r7
-	add r1, r11, r1
-	add r4, r4, 2
-	lsu r11, r4, r5
-	bt r11, .LBB0_17
+	add r4, r2, r3
+	ld8u r4, r4[r11]
+	shl r4, r4, 8
+	ld8u r9, r2[r3]
+	or r4, r4, r9
+	add r1, r4, r1
+	add r3, r3, 2
+	lsu r4, r3, r5
+	bt r4, .LBB0_17
 	ldw r2, cp[.LCPI0_0]
 	lsu r3, r1, r2
 	mkmsk r2, 16
@@ -194,24 +189,21 @@ _ZN4padl3rtp15parse_udp_frameENSt3__14spanIKhLj4294967295EEE:
 	eq r1, r1, r2
 	bf r1, .LBB0_21
 	ldaw r1, r5[-5]
-	ldw r7, sp[3]
-	lsu r2, r7, r1
+	ldw r9, sp[3]
+	lsu r2, r9, r1
 	stw r0, sp[4]
 	bf r2, .LBB0_23
 	ldaw r0, sp[21]
 	mkmsk r1, 2
 	bl _ZN9statusbar15make_error_codeENS_11BufferErrorE
-	ldw r7, sp[3]
 	ldw r0, sp[21]
 	bt r0, .LBB0_30
 	bu .LBB0_25
 .LBB0_21:
 	ldw r1, sp[8]
-	ldc r0, 0
-	mov r2, r0
-	st8 r2, r1[r2]
+	st8 r7, r1[r7]
 	ldc r0, 40
-	st8 r2, r1[r0]
+	st8 r7, r1[r0]
 .LBB0_36:
 	ldw r10, sp[24]
 	ldw r9, sp[25]
@@ -222,53 +214,45 @@ _ZN4padl3rtp15parse_udp_frameENSt3__14spanIKhLj4294967295EEE:
 	ldw r4, sp[30]
 	retsp 32
 .LBB0_23:
-	sub r7, r7, r1
-	add r9, r1, r9
+	sub r9, r9, r1
+	add r8, r1, r8
 .LBB0_25:
 	ldc r0, 8
-	lsu r0, r7, r0
+	lsu r0, r9, r0
 	bf r0, .LBB0_26
 	ldaw r0, sp[21]
 	mkmsk r1, 2
 	bl _ZN9statusbar15make_error_codeENS_11BufferErrorE
 	ldw r0, sp[21]
-	ldc r1, 5
 	bt r0, .LBB0_30
-	ldc r4, 0
-	mov r2, r4
-	mov r9, r4
+	ldc r7, 0
+	mov r4, r7
+	mov r8, r7
 	bu .LBB0_29
 .LBB0_26:
-	add r0, r9, 4
+	add r0, r8, 4
 	bl __misaligned_load
-	mov r4, r0
-	mov r0, r9
+	mov r7, r0
+	mov r0, r8
 	bl __misaligned_load
-	mov r9, r0
-	shr r0, r9, 16
-	shl r1, r4, 16
-	or r2, r0, r1
-	sub r7, r7, 8
-	ldc r1, 5
+	mov r8, r0
+	shr r0, r8, 16
+	shl r1, r7, 16
+	or r4, r0, r1
+	sub r9, r9, 8
 .LBB0_29:
-	byterev r0, r4
-	shr r4, r0, 16
+	byterev r0, r7
+	shr r7, r0, 16
 	ldw r0, sp[7]
 	sub r0, r0, r5
-	eq r0, r0, r4
+	eq r0, r0, r7
 	bf r0, .LBB0_30
-	ldc r0, 4
-	ld8u r0, r6[r0]
-	ld8u r1, r6[r1]
-	shl r1, r1, 8
-	or r0, r1, r0
+	ldaw r0, sp[13]
+	ldc r5, 0
+	ld16s r0, r0[r5]
 	ldaw r1, sp[22]
-	ldc r3, 0
-	st16 r0, r1[r3]
-	mov r0, r6
-	stw r7, sp[3]
-	mov r7, r2
-	bl __misaligned_load
+	st16 r0, r1[r5]
+	ldw r0, sp[12]
 	stw r0, sp[21]
 	ldw r0, sp[9]
 	add r0, r0, 6
@@ -276,41 +260,35 @@ _ZN4padl3rtp15parse_udp_frameENSt3__14spanIKhLj4294967295EEE:
 	ldw r1, sp[5]
 	bl memcpy
 	ldaw r0, sp[15]
-	ldc r1, 12
-	ld8u r1, r6[r1]
-	mkmsk r2, 1
-	ld8u r2, r0[r2]
-	shl r2, r2, 8
-	or r1, r2, r1
-	zext r1, 16
-	ldc r2, 129
-	eq r5, r1, r2
-	bl __misaligned_load
-	mov r6, r0
-	byterev r0, r9
-	byterev r1, r7
-	ldw r2, sp[3]
-	sub r2, r8, r2
-	sub r3, r4, 8
-	lsu r11, r4, r3
-	ldc r4, 0
+	ld16s r0, r0[r5]
+	zext r0, 16
+	ldc r1, 129
+	mov r2, r9
+	eq r9, r0, r1
+	byterev r0, r8
+	byterev r1, r4
+	sub r2, r6, r2
+	sub r3, r7, 8
+	lsu r11, r7, r3
+	mov r7, r5
 	bt r11, .LBB0_33
-	mov r4, r3
+	mov r7, r3
 .LBB0_33:
-	shr r9, r0, 16
-	shr r8, r1, 16
-	add r7, r10, r2
+	ldw r5, sp[15]
+	shr r8, r0, 16
+	shr r6, r1, 16
+	add r4, r10, r2
+	ldc r2, 12
 	ldw r0, sp[8]
 	ldw r1, sp[9]
-	ldc r2, 12
 	bl __memcpy_4
-	bt r5, .LBB0_35
-	ldc r6, 0
+	bt r9, .LBB0_35
+	ldc r5, 0
 .LBB0_35:
 	ldw r10, sp[8]
-	stw r6, r10[3]
+	stw r5, r10[3]
 	ldc r0, 16
-	st8 r5, r10[r0]
+	st8 r9, r10[r0]
 	ldc r0, 17
 	add r0, r10, r0
 	ldw r1, sp[1]
@@ -322,17 +300,17 @@ _ZN4padl3rtp15parse_udp_frameENSt3__14spanIKhLj4294967295EEE:
 	ldc r0, 26
 	add r0, r10, r0
 	ldc r1, 0
-	st16 r9, r0[r1]
-	ldaw r0, r10[7]
 	st16 r8, r0[r1]
+	ldaw r0, r10[7]
+	st16 r6, r0[r1]
 	ldc r0, 30
 	ldw r1, sp[2]
 	st8 r1, r10[r0]
 	mkmsk r0, 5
 	ldw r1, sp[6]
 	st8 r1, r10[r0]
-	stw r7, r10[8]
-	stw r4, r10[9]
+	stw r4, r10[8]
+	stw r7, r10[9]
 	ldc r0, 40
 	mkmsk r1, 1
 	st8 r1, r10[r0]
@@ -514,53 +492,51 @@ _ZN4padl3rtp27serialize_rtp_frame_headersERKNS0_15FrameAddressingERKNS0_9RtpHead
 	.p2align 2
 _ZN4padl3rtp12_GLOBAL__N_118append_udp_headersERN9statusbar33BufferSerializerBuilderWithBufferERKNS0_15FrameAddressingEj:
 	ENTSP_lu6 20
-	stw r4, sp[19]
-	stw r5, sp[18]
-	stw r6, sp[17]
-	stw r7, sp[16]
-	stw r8, sp[15]
-	stw r9, sp[14]
-	stw r10, sp[13]
+	stw r4, sp[18]
+	stw r5, sp[17]
+	stw r6, sp[16]
+	stw r7, sp[15]
+	stw r8, sp[14]
+	stw r9, sp[13]
 	mov r5, r2
 	mov r6, r1
 	mov r4, r0
 	ldaw r0, sp[6]
-	add r7, r0, 6
-	ldaw r8, sp[10]
-	ldc r0, 4
-	ld8u r0, r6[r0]
-	ldc r1, 5
-	ld8u r1, r6[r1]
-	shl r1, r1, 8
-	or r0, r1, r0
-	ldaw r1, sp[7]
-	ldc r10, 0
-	st16 r0, r1[r10]
-	mov r0, r6
-	bl __misaligned_load
-	stw r0, sp[6]
+	add r0, r0, 6
+	ldaw r7, sp[10]
+	add r1, r6, 4
+	ldc r8, 0
+	ld16s r1, r1[r8]
+	ldaw r2, sp[7]
+	st16 r1, r2[r8]
+	add r1, r6, 2
+	ld16s r1, r1[r8]
+	shl r1, r1, 16
+	ld16s r2, r6[r8]
+	zext r2, 16
+	or r1, r2, r1
+	stw r1, sp[6]
 	add r1, r6, 6
 	ldc r2, 6
-	mov r0, r7
 	bl memcpy
 	ldc r0, 16
 	ld8u r1, r6[r0]
 	ldc r0, 14
 	bt r1, .LBB3_1
-	mov r1, r10
+	mov r1, r8
 	bu .LBB3_3
 .LBB3_1:
 	ldaw r1, r6[3]
 	add r2, r6, r0
-	ld16s r2, r2[r10]
+	ld16s r2, r2[r8]
 	shl r2, r2, 16
-	ld16s r1, r1[r10]
+	ld16s r1, r1[r8]
 	zext r1, 16
 	or r1, r1, r2
 .LBB3_3:
 	stw r1, sp[9]
 	ldc r9, 8
-	st16 r9, r8[r10]
+	st16 r9, r7[r8]
 	ldw r2, r4[5]
 	bt r2, .LBB3_11
 	zext r1, 16
@@ -605,7 +581,6 @@ _ZN4padl3rtp12_GLOBAL__N_118append_udp_headersERN9statusbar33BufferSerializerBui
 .LBB3_11:
 	ldc r0, 30
 	ld8u r0, r6[r0]
-	ldc r8, 0
 	ldaw r7, sp[1]
 	ldc r1, 69
 	st8 r1, r7[r8]
@@ -728,13 +703,12 @@ _ZN4padl3rtp12_GLOBAL__N_118append_udp_headersERN9statusbar33BufferSerializerBui
 	ldw r0, r4[5]
 .LBB3_23:
 	eq r0, r0, 0
-	ldw r10, sp[13]
-	ldw r9, sp[14]
-	ldw r8, sp[15]
-	ldw r7, sp[16]
-	ldw r6, sp[17]
-	ldw r5, sp[18]
-	ldw r4, sp[19]
+	ldw r9, sp[13]
+	ldw r8, sp[14]
+	ldw r7, sp[15]
+	ldw r6, sp[16]
+	ldw r5, sp[17]
+	ldw r4, sp[18]
 	retsp 20
 	.cc_bottom _ZN4padl3rtp12_GLOBAL__N_118append_udp_headersERN9statusbar33BufferSerializerBuilderWithBufferERKNS0_15FrameAddressingEj.function
 .Lfunc_end3:
