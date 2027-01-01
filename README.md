@@ -56,6 +56,18 @@ git submodule update --init
 core/generate.sh
 ```
 
+## Licenses
+
+This is under the MIT license, in `COPYING.MIT`. So is the code of others that is compiled into `lib_aes67/src/core/generated`, but for two parts:
+
+| Code | License |
+|---|---|
+| statusbar-core, by Jeff Koftinoff | MIT: `COPYING.MIT` |
+| `inplace_vector` of [SG14](https://github.com/Quuxplusone/SG14), which is in statusbar-core | Boost 1.0: `COPYING.Boost` |
+| LLVM's libc++ | Apache 2.0 with LLVM's exception, which asks nothing of compiled code |
+
+Keep both files with any copy of this library, or of the generated assembly. The XMOS libraries that it uses, such as `lib_ethernet` and `lib_xtcp`, are not included, and have their own licenses.
+
 ## Tests
 
 `tests/run.sh` needs clang 20. It tests the core, the clock and rings, PTP and the session logic on the host, with sanitizers. If the XMOS tools are there, it also tests the core and the PLL reference on XS2A in `xsim`.

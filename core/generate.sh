@@ -32,6 +32,19 @@ small=(
   "$core"/statusbar/ip/ip_ipv4.cpp
 )
 
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+# libc++'s configuration, but for what there is no system for here
+mkdir "$tmp/include"
+config=$tmp/include/__config_site
+cp "$llvm/include/c++/v1/__config_site" "$config"
+for feature in THREADS MONOTONIC_CLOCK TERMINAL FILESYSTEM RANDOM_DEVICE LOCALIZATION UNICODE TIME_ZONE_DATABASE; do
+  sed -i.orig "s/^\(#define _LIBCPP_HAS_$feature\) 1\$/\1 0/" "$config"
+  grep -q "^#define _LIBCPP_HAS_$feature 0\$" "$config" || { echo "cannot turn off libc++'s $feature" >&2; exit 1; }
+done
+sed -i.orig 's/^#define _LIBCPP_PSTL_BACKEND_.*/#define _LIBCPP_PSTL_BACKEND_SERIAL/' "$config"
+
 # wchar_t is as in the XMOS C library. Nothing runs at exit, and the XMOS atexit()
 # traps on functions that xcc did not compile. See libcxx.cpp too.
 flags=(
@@ -39,13 +52,11 @@ flags=(
   -fno-exceptions -fno-rtti -fno-c++-static-destructors -fno-threadsafe-statics
   -Xclang -fwchar-type=int -Xclang -fno-signed-wchar
   -nostdinc -include stdio.h -include time.h
-  -I"$here/shim" -isystem "$here/include"
+  -I"$here/shim" -isystem "$tmp/include"
   -isystem "$llvm/include/c++/v1" -isystem "$("$clang" -print-resource-dir)/include" -isystem "$libc"
   -I"$aes67" -I"$core"
 )
 
-tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$out"
 jobs=()
 compile() {

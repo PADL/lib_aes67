@@ -1,4 +1,5 @@
-TARGET = XR-AUDIO-216-MC
+# which has the same processor and flash as the XR-AUDIO-216-MC, that the tools do not know
+TARGET = XCORE-200-EXPLORER
 APP_NAME =
 
 XCC_FLAGS = -O2 -g -report -fxscope -DRGMII=1 -DETHERNET_SUPPORT_HP_QUEUES=1 -DNUM_AES67_RECEIVERS=1 -DNUM_AES67_SENDERS=1
