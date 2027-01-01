@@ -474,6 +474,19 @@ static int events_pending(void) {
         status = in[_n] == '\0' ? AES67_STATUS_OK : AES67_STATUS_OUT_OF_BUFFER_SPACE; \
     } while (0)
 
+#if NUM_AES67_RECEIVERS != 0
+/*
+ * Raises an event if this is news. What a host is told when it asks is news too: should the next
+ * poll find the stream as it was at the last, the host would keep what it saw in between.
+ */
+static void note_receiver_info(int32_t id, const aes67_stream_endpoint_info_t &info) {
+    if (info.state != AES67_STREAM_STATE_UPDATING && memcmp(&info, &last_receiver_info[id], sizeof(info)) != 0) {
+        memcpy(&last_receiver_info[id], &info, sizeof(info));
+        pending_receiver_events |= BIT(id);
+    }
+}
+#endif
+
 /* Once a second: pick up clock, time source and stream state changes from the IO task. */
 static void poll_status(client interface aes67_media_control_if i_media) {
     aes67_media_clock_info_t media_clock_info = i_media.get_media_clock_info();
@@ -492,11 +505,7 @@ static void poll_status(client interface aes67_media_control_if i_media) {
         aes67_stream_endpoint_info_t info;
 
         get_receiver_info_internal(i_media, id, info);
-        if (info.state != AES67_STREAM_STATE_UPDATING &&
-            memcmp(&info, &last_receiver_info[id], sizeof(info)) != 0) {
-            memcpy(&last_receiver_info[id], &info, sizeof(info));
-            pending_receiver_events |= BIT(id);
-        }
+        note_receiver_info(id, info);
     }
 #endif
 #if NUM_AES67_SENDERS != 0
@@ -624,6 +633,10 @@ aes67_manager(server interface aes67_interface i_aes67[num_aes67_clients],
                 if (memcmp(slot.subscription, name, sizeof(name)) != 0) {
                     receiver_stop(i_xtcp, i_eth_cfg, i_media, id);
                     memcpy(slot.subscription, name, sizeof(name));
+#if AES67_FAST_CONNECT_ENABLED
+                    // lest the old one come back at the next start
+                    fast_connect_store();
+#endif
                 }
                 debug_printf("subscribing SAP session %s into receiver slot %d\n", slot.subscription, id);
             }
@@ -761,6 +774,10 @@ aes67_manager(server interface aes67_interface i_aes67[num_aes67_clients],
             }
             get_receiver_info_internal(i_media, id, local_info);
             info = local_info;
+#if NUM_AES67_RECEIVERS != 0
+            note_receiver_info(id, local_info);
+            NOTIFY_CLIENTS_IF_PENDING();
+#endif
             status = AES67_STATUS_OK;
             break;
 
