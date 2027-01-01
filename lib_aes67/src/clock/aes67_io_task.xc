@@ -155,13 +155,7 @@ aes67_io_task(server interface aes67_media_control_if i_media,
             break;
         case i_media.get_media_clock_info(void) -> aes67_media_clock_info_t info:
             info.active = map.valid;
-            info.rate = 0;
-#if NUM_AES67_RECEIVERS != 0
-            // so that a host can follow it, and set the word clock's to it
-            info.rate = aes67_receiver_sample_rate(0);
-#endif
-            if (info.rate == 0)
-                info.rate = rate;
+            info.rate = rate;
             info.lock_counter = servo.lock_counter;
             info.unlock_counter = servo.unlock_counter;
             break;

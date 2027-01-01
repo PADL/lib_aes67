@@ -121,7 +121,7 @@ typedef struct _aes67_time_source_info {
 
 typedef struct _aes67_media_clock_info {
     uint32_t active;         // there is a PTP clock to follow
-    uint32_t rate;           // of receiver 0's stream if it has one, else that set
+    uint32_t rate;           // that set; a stream's is in its endpoint's info
     uint32_t lock_counter;   // times the word clock settled on the PTP clock
     uint32_t unlock_counter; // and lost it
 } aes67_media_clock_info_t;

@@ -53,11 +53,6 @@ aes67_receiver_state(int32_t id) {
     return receiver->version == receiver->seen_version ? receiver->state : AES67_STREAM_STATE_UPDATING;
 }
 
-uint32_t
-aes67_receiver_sample_rate(int32_t id) {
-    return receivers[id].session.sample_rate;
-}
-
 static void
 update_session(receiver_t *receiver) {
     const uint32_t version = receiver->version;
