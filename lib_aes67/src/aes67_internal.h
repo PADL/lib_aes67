@@ -88,8 +88,6 @@ extern "C" {
 // by the IO task; a null session stops it
 void aes67_receiver_configure(int32_t id, AES67_PTR(const aes67_core_session_t) session);
 uint8_t aes67_receiver_state(int32_t id);
-// 0 if it has no session
-uint32_t aes67_receiver_sample_rate(int32_t id);
 
 // by the receiver task
 #define AES67_RECEIVER_POLL_TIME (XS1_TIMER_KHZ) // 1 ms
