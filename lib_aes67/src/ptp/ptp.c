@@ -10,6 +10,9 @@
 
 #define ANNOUNCE_INTERVAL SECOND
 #define ANNOUNCE_TIMEOUTS 3
+// The timer wraps after 43 s, and only an age of less than half of that is told from a time
+// yet to come. This is less than two of the longest intervals, 16 s.
+#define ANNOUNCE_TICKS_MAX (20 * SECOND)
 #define SYNC_LOG_INTERVAL (-3)
 #define SYNC_INTERVAL (SECOND / 8)
 #define DELAY_REQUEST_INTERVAL SECOND
@@ -126,6 +129,14 @@ interval_ticks(uint8_t octet) {
     if (log < -7 || log > 4)
         return SECOND;
     return log < 0 ? (uint32_t)SECOND >> -log : (uint32_t)SECOND << log;
+}
+
+// so many of a master's Announce intervals, as far as the timer allows
+static uint32_t
+announce_ticks(const uint8_t *data, uint32_t count) {
+    const uint32_t interval = interval_ticks(data[OFFSET_LOG_INTERVAL]);
+
+    return interval < ANNOUNCE_TICKS_MAX / count ? count * interval : ANNOUNCE_TICKS_MAX;
 }
 
 /*
@@ -335,7 +346,7 @@ receive_announce(ptp_clock_t *ptp, const uint8_t *data, uint32_t ts) {
         return;
     }
     ptp->announce_ts = ts;
-    ptp->announce_timeout = ANNOUNCE_TIMEOUTS * interval_ticks(data[OFFSET_LOG_INTERVAL]);
+    ptp->announce_timeout = announce_ticks(data, ANNOUNCE_TIMEOUTS);
 }
 
 void
