@@ -296,7 +296,7 @@ ptp_restart(ptp_clock_t *ptp, uint32_t now) {
 }
 
 void
-ptp_init(ptp_clock_t *ptp, const uint8_t *mac_addr, int32_t is_slave_only, uint32_t now) {
+ptp_init(ptp_clock_t *ptp, const uint8_t *mac_addr, int32_t is_follower_only, uint32_t now) {
     // The order is that of the best master clock algorithm: priority1, class, accuracy,
     // variance, priority2 and identity (IEEE 1588-2008 Clause 9.3.4). Our clock is a free
     // running one of unknown accuracy, and few others are worse.
@@ -308,10 +308,10 @@ ptp_init(ptp_clock_t *ptp, const uint8_t *mac_addr, int32_t is_slave_only, uint3
     ptp->port_id[4] = 0xfe;
     memcpy(&ptp->port_id[5], &mac_addr[3], 3);
     ptp->port_id[9] = 1;
-    ptp->is_slave_only = is_slave_only != 0;
+    ptp->is_follower_only = is_follower_only != 0;
     memcpy(ptp->rank, rank, sizeof(rank));
     memcpy(&ptp->rank[6], ptp->port_id, 8);
-    if (ptp->is_slave_only) {
+    if (ptp->is_follower_only) {
         ptp->rank[0] = 255;
         ptp->rank[1] = 255;
     }
@@ -399,7 +399,7 @@ note_candidate(ptp_clock_t *ptp, const uint8_t *data, int32_t is_usable, uint32_
     const int32_t is_known = place->announce_count && memcmp(place->port_id, port_id, sizeof(place->port_id)) == 0;
 
     // if it is worse than us, we would rather be master
-    if (!is_usable || (!ptp->is_slave_only && memcmp(rank, ptp->rank, sizeof(ptp->rank)) > 0)) {
+    if (!is_usable || (!ptp->is_follower_only && memcmp(rank, ptp->rank, sizeof(ptp->rank)) > 0)) {
         if (is_known)
             place->announce_count = 0;
         return NULL;
@@ -446,7 +446,7 @@ receive_announce(ptp_clock_t *ptp, const uint8_t *data, uint32_t ts) {
     candidate = best_candidate(ptp, rank, ts);
     if (candidate) {
         follow_candidate(ptp, candidate, ts);
-    } else if (!ptp->is_slave_only && memcmp(rank, ptp->rank, sizeof(ptp->rank)) > 0) {
+    } else if (!ptp->is_follower_only && memcmp(rank, ptp->rank, sizeof(ptp->rank)) > 0) {
         follow_ourselves(ptp, PTP_MASTER, ts);
     }
 }
@@ -612,7 +612,7 @@ ptp_poll(ptp_clock_t *ptp, uint32_t now, ptp_message_t *message) {
     switch (ptp->state) {
     case PTP_LISTENING:
         // the second Announce of a better master may yet come, but we do not wait for ever
-        if (!ptp->is_slave_only &&
+        if (!ptp->is_follower_only &&
             now - ptp->state_since >= ANNOUNCE_TIMEOUTS * ANNOUNCE_INTERVAL + (count ? (uint32_t)ANNOUNCE_TICKS_MAX : 0))
             set_state(ptp, PTP_MASTER, now);
         return 0;

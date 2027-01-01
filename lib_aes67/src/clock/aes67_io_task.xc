@@ -65,7 +65,7 @@ aes67_io_task(server interface aes67_media_control_if i_media,
     memset(senders, 0, sizeof(senders));
 #endif
 
-    ptp_socket_init(sockets, ptp, i_eth_cfg, i_xtcp, flags & AES67_FLAG_PTP_SLAVE_ONLY);
+    ptp_socket_init(sockets, ptp, i_eth_cfg, i_xtcp, flags & AES67_FLAG_PTP_FOLLOWER_ONLY);
 
     unsafe {
         aes67_clock_servo_init(&servo, rate);

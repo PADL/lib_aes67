@@ -55,7 +55,7 @@ static double uniform(void) {
     return rand() / (RAND_MAX + 1.0);
 }
 
-static void add_node(double ppm, double link_ns, int is_slave_only) {
+static void add_node(double ppm, double link_ns, int is_follower_only) {
     node_t *node = &nodes[node_count];
     const uint8_t mac_addr[6] = {2, 0, 0, 0, 0, (uint8_t)(node_count + 1)};
 
@@ -64,7 +64,7 @@ static void add_node(double ppm, double link_ns, int is_slave_only) {
     node->start = 4.2e9 - node_count * 1e8; // soon to wrap
     node->link_ns = link_ns;
     node->is_up = 1;
-    ptp_init(&node->ptp, mac_addr, is_slave_only, timer_at(node, now_ns));
+    ptp_init(&node->ptp, mac_addr, is_follower_only, timer_at(node, now_ns));
     node_count++;
 }
 

@@ -19,7 +19,7 @@ typedef struct _ptp_socket {
 
 #ifdef __XC__
 void ptp_socket_init(ptp_socket_t &sockets, ptp_clock_t &ptp, client interface ethernet_cfg_if i_eth_cfg,
-                     client xtcp_if i_xtcp, int is_slave_only);
+                     client xtcp_if i_xtcp, int is_follower_only);
 void ptp_socket_handle_event(const ptp_socket_t &sockets, ptp_clock_t &ptp, client xtcp_if i_xtcp);
 // sends what is due
 void ptp_socket_poll(const ptp_socket_t &sockets, ptp_clock_t &ptp, client xtcp_if i_xtcp);
