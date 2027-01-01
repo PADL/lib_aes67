@@ -252,6 +252,21 @@ static void test_rx_ring(void) {
     aes67_rx_ring_write(&ring, &clock, 5000 + 100000, link, payload, 48, 8, AES67_CORE_L24, NULL);
     CHECK(ring.early == 48 + 48 - 40, "early %u", ring.early);
 
+    // one frame in four is metered, so a peak in any place is found within four packets
+    for (uint32_t at = 0; at < 48; at++) {
+        uint32_t found = 0;
+
+        memset(payload, 0, sizeof(payload));
+        payload[(at * 8 + 5) * 3] = 0x40;
+        for (uint32_t n = 0; n < 4; n++) {
+            memset(peaks, 0, sizeof(peaks));
+            aes67_rx_ring_write(&ring, &clock, 5000, link, payload, 48, 8, AES67_CORE_L24, peaks);
+            found += peaks[5] == 0x40000000;
+            CHECK(peaks[4] == 0 && peaks[6] == 0, "another channel's peak");
+        }
+        CHECK(found == 1, "a peak at %u found %u times", at, found);
+    }
+
     // every encoding
     static const uint8_t octets[] = {0x81, 0x23, 0x45, 0x67, 0x80, 0, 0, 0};
     static const struct {
@@ -264,6 +279,7 @@ static void test_rx_ring(void) {
     for (size_t i = 0; i < 4; i++) {
         aes67_rx_ring_clear(&ring, 3);
         ring.channel_count = 2;
+        ring.first_metered = 0;
         memset(peaks, 0, sizeof(peaks));
         clock_at(&clock, 100);
         aes67_rx_ring_write(&ring, &clock, 50, 100, octets, 1, 2, encodings[i].encoding, peaks);

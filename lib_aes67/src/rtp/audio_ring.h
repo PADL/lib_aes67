@@ -29,6 +29,7 @@ typedef struct _aes67_rx_ring {
     volatile uint32_t cleared;          // the generation of the clock this is valid for
     uint32_t late;                      // frames
     uint32_t early;
+    uint32_t first_metered;             // of the next packet's frames
     // each frame is zeroed once read, so that what does not arrive is silent
     int32_t frames[AES67_RX_RING_FRAMES][AES67_RING_CHANNELS];
 } aes67_rx_ring_t;
@@ -37,7 +38,7 @@ typedef struct _aes67_rx_ring {
 void aes67_rx_ring_clear(AES67_PTR(aes67_rx_ring_t) ring, uint32_t generation);
 
 // Writes a packet's audio, to be read link_offset frames after its own time. The
-// peak of each channel is accumulated if `peaks` is not null.
+// peak of each channel is accumulated, from one frame in four, if `peaks` is not null.
 void aes67_rx_ring_write(AES67_PTR(aes67_rx_ring_t) ring, AES67_PTR(const aes67_media_clock_t) clock,
                          uint32_t timestamp, uint32_t link_offset,
                          AES67_PTR(const uint8_t) payload, uint32_t frame_count,

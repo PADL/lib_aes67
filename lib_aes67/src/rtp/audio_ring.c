@@ -78,34 +78,28 @@ write_frames_l24_words(int32_t *restrict frame,
     }
 }
 
+// One frame in so many is metered, as more would take a third of the receiver's time. Each
+// packet starts at the next of them, so that no frequency can always be missed.
+#define METER_INTERVAL 4
+
 // The complement of a negative sample stands for its magnitude: it is one less, but there is
 // always one.
 static void
-meter_frames(const int32_t *restrict frame, uint32_t frame_count, uint32_t channels, int32_t *restrict peaks) {
+meter_frames(const int32_t *restrict frame,
+             uint32_t first,
+             uint32_t frame_count,
+             uint32_t channels,
+             int32_t *restrict peaks) {
     for (uint32_t ch = 0; ch < channels; ch++) {
-        const int32_t *p = &frame[ch];
+        const int32_t *p = &frame[first * AES67_RING_CHANNELS + ch];
         int32_t peak = peaks[ch];
 
-        uint32_t i = frame_count;
+        for (uint32_t i = first; i < frame_count; i += METER_INTERVAL, p += METER_INTERVAL * AES67_RING_CHANNELS) {
+            const int32_t magnitude = *p ^ (*p >> 31);
 
-#define METER(n)                                                               \
-    do {                                                                       \
-        const int32_t sample = p[(n) * AES67_RING_CHANNELS];                   \
-        const int32_t magnitude = sample ^ (sample >> 31);                     \
-                                                                               \
-        if (magnitude > peak)                                                  \
-            peak = magnitude;                                                  \
-    } while (0)
-
-        for (; i >= 4; i -= 4, p += 4 * AES67_RING_CHANNELS) {
-            METER(0);
-            METER(1);
-            METER(2);
-            METER(3);
+            if (magnitude > peak)
+                peak = magnitude;
         }
-        for (; i != 0; i--, p += AES67_RING_CHANNELS)
-            METER(0);
-#undef METER
         peaks[ch] = peak;
     }
 }
@@ -116,6 +110,7 @@ write_contiguous(int32_t *frame,
                  uint32_t frame_count,
                  uint32_t channel_count,
                  uint32_t encoding,
+                 uint32_t first_metered,
                  int32_t *peaks) {
     switch (encoding) {
     case AES67_CORE_L16:
@@ -135,8 +130,8 @@ write_contiguous(int32_t *frame,
         break;
     }
     if (peaks != NULL)
-        meter_frames(frame, frame_count, channel_count > AES67_RING_CHANNELS ? AES67_RING_CHANNELS : channel_count,
-                     peaks);
+        meter_frames(frame, first_metered, frame_count,
+                     channel_count > AES67_RING_CHANNELS ? AES67_RING_CHANNELS : channel_count, peaks);
 }
 
 void
@@ -181,11 +176,12 @@ aes67_rx_ring_write(aes67_rx_ring_t *ring,
         const uint32_t rest = AES67_RX_RING_FRAMES - start;
         const uint32_t count = frame_count < rest ? frame_count : rest;
 
-        write_contiguous(ring->frames[start], payload, count, channel_count, encoding, peaks);
+        write_contiguous(ring->frames[start], payload, count, channel_count, encoding, ring->first_metered, peaks);
         timestamp += count;
         payload += count * channel_count * sample_size(encoding);
         frame_count -= count;
     }
+    ring->first_metered = (ring->first_metered + 1) % METER_INTERVAL;
 }
 
 size_t
