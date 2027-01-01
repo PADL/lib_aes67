@@ -234,8 +234,8 @@ _ZN9statusbar4ieee11from_stringENSt3__117basic_string_viewIcNS1_11char_traitsIcE
 .LBB4_9:
 	stw r1, sp[2]
 	stw r5, sp[1]
-	ldaw r8, sp[9]
-	mkmsk r10, 8
+	ldaw r10, sp[9]
+	mkmsk r8, 8
 .LBB4_10:
 	ldc r0, 18
 	eq r0, r4, r0
@@ -256,16 +256,16 @@ _ZN9statusbar4ieee11from_stringENSt3__117basic_string_viewIcNS1_11char_traitsIcE
 	mkmsk r0, 1
 	ld8u r0, r9[r0]
 	bl _ZN9statusbar4ieee15parse_hex_digitEc
-	eq r1, r5, r10
+	eq r1, r5, r8
 	bt r1, .LBB4_17
-	eq r1, r0, r10
+	eq r1, r0, r8
 	bt r1, .LBB4_17
 	shl r1, r5, 4
 	or r0, r0, r1
 	ldc r1, 0
-	st8 r0, r8[r1]
+	st8 r0, r10[r1]
+	add r10, r10, 1
 	add r4, r4, 3
-	add r8, r8, 1
 	bu .LBB4_10
 .LBB4_16:
 	st8 r4, r5[r4]
@@ -490,8 +490,8 @@ _ZN9statusbar4ieee11from_stringENSt3__117basic_string_viewIcNS1_11char_traitsIcE
 .LBB7_9:
 	stw r1, sp[2]
 	stw r8, sp[1]
-	ldaw r8, sp[9]
-	mkmsk r10, 8
+	ldaw r10, sp[9]
+	mkmsk r8, 8
 .LBB7_10:
 	ldc r0, 24
 	eq r0, r4, r0
@@ -512,16 +512,16 @@ _ZN9statusbar4ieee11from_stringENSt3__117basic_string_viewIcNS1_11char_traitsIcE
 	mkmsk r0, 1
 	ld8u r0, r9[r0]
 	bl _ZN9statusbar4ieee15parse_hex_digitEc
-	eq r1, r5, r10
+	eq r1, r5, r8
 	bt r1, .LBB7_17
-	eq r1, r0, r10
+	eq r1, r0, r8
 	bt r1, .LBB7_17
 	shl r1, r5, 4
 	or r0, r0, r1
 	ldc r1, 0
-	st8 r0, r8[r1]
+	st8 r0, r10[r1]
+	add r10, r10, 1
 	add r4, r4, 3
-	add r8, r8, 1
 	bu .LBB7_10
 .LBB7_16:
 	st8 r4, r8[r4]
