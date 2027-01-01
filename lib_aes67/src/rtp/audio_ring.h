@@ -18,9 +18,11 @@
 extern "C" {
 #endif
 
-// powers of two; at 96 kHz, 10 ms and 2.6 ms
+// powers of two
+#ifndef AES67_RX_RING_FRAMES
 #define AES67_RX_RING_FRAMES 1024
-#define AES67_TX_RING_FRAMES 256
+#endif
+#define AES67_TX_RING_FRAMES 256 // at 96 kHz, 2.6 ms
 #define AES67_RING_CHANNELS 8
 
 typedef struct _aes67_rx_ring {
@@ -33,6 +35,13 @@ typedef struct _aes67_rx_ring {
     // each frame is zeroed once read, so that what does not arrive is silent
     int32_t frames[AES67_RX_RING_FRAMES][AES67_RING_CHANNELS];
 } aes67_rx_ring_t;
+
+// A link offset is counted from when a packet is complete, one of less than 1 ms counting as
+// 1 ms. This is how many frames after its own time a sample is then heard, which is no more than
+// the ring can hold.
+uint32_t aes67_rx_ring_link_offset(uint32_t link_offset_us, uint32_t packet_time_us, uint32_t rate);
+// The longest that the ring can hold of packets of up to 1 ms, in microseconds.
+uint32_t aes67_rx_ring_max_link_offset(uint32_t rate);
 
 // Silences the ring, and readies it for the clock's generation.
 void aes67_rx_ring_clear(AES67_PTR(aes67_rx_ring_t) ring, uint32_t generation);

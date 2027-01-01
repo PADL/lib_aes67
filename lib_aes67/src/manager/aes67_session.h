@@ -63,26 +63,26 @@ void aes67_session_to_announcement(AES67_PTR(const aes67_core_session_t) session
                                    AES67_PTR(aes67_sap_announcement_t) announcement);
 
 /*
- * Fast connect: a copy of the receivers' sessions in flash, with which to start.
+ * Fast connect: a copy of the receivers' sessions and link offset in flash, with which to start.
  */
 
-#define AES67_FAST_CONNECT_MAGIC 0x41455333 // changes with the layout
+#define AES67_FAST_CONNECT_MAGIC 0x41455334 // changes with the layout
 
 typedef struct _aes67_fast_connect_image {
     uint32_t magic;
     uint32_t size;
-    uint32_t checksum;          // of the slots
+    uint32_t checksum;          // of what follows
+    uint32_t link_offset_us;
     aes67_receiver_slot_t slots[NUM_AES67_RECEIVERS];
 } aes67_fast_connect_image_t;
 
 #define AES67_FAST_CONNECT_PAGES                                                                   \
     ((sizeof(aes67_fast_connect_image_t) + AES67_FLASH_PAGE_SIZE - 1) / AES67_FLASH_PAGE_SIZE)
 
-void aes67_fast_connect_save(AES67_PTR(const aes67_receiver_slot_t) slots,
+void aes67_fast_connect_save(AES67_PTR(const aes67_receiver_slot_t) slots, uint32_t link_offset_us,
                              AES67_PTR(aes67_fast_connect_image_t) image);
 // false if there is no image, or it is damaged
-int32_t aes67_fast_connect_restore(AES67_PTR(const aes67_fast_connect_image_t) image,
-                                   AES67_PTR(aes67_receiver_slot_t) slots);
+int32_t aes67_fast_connect_is_valid(AES67_PTR(const aes67_fast_connect_image_t) image);
 
 #ifdef __XC__
 }

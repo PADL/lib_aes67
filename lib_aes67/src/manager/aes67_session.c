@@ -185,19 +185,21 @@ aes67_session_to_announcement(const aes67_core_session_t *session,
 
 static uint32_t
 fast_connect_checksum(const aes67_fast_connect_image_t *image) {
-    const uint8_t *p = (const uint8_t *)image->slots;
+    const uint8_t *p = (const uint8_t *)&image->link_offset_us, *end = (const uint8_t *)(image + 1);
     uint32_t hash = 2166136261; // FNV-1a
 
-    for (size_t i = 0; i < sizeof(image->slots); i++)
-        hash = (hash ^ p[i]) * 16777619;
+    while (p != end)
+        hash = (hash ^ *p++) * 16777619;
     return hash;
 }
 
 void
-aes67_fast_connect_save(const aes67_receiver_slot_t *slots, aes67_fast_connect_image_t *image) {
+aes67_fast_connect_save(const aes67_receiver_slot_t *slots, uint32_t link_offset_us,
+                        aes67_fast_connect_image_t *image) {
     memset(image, 0, sizeof(*image));
     image->magic = AES67_FAST_CONNECT_MAGIC;
     image->size = sizeof(*image);
+    image->link_offset_us = link_offset_us;
     for (size_t id = 0; id < NUM_AES67_RECEIVERS; id++) {
         if (!slots[id].has_session)
             continue;
@@ -210,10 +212,7 @@ aes67_fast_connect_save(const aes67_receiver_slot_t *slots, aes67_fast_connect_i
 }
 
 int32_t
-aes67_fast_connect_restore(const aes67_fast_connect_image_t *image, aes67_receiver_slot_t *slots) {
-    if (image->magic != AES67_FAST_CONNECT_MAGIC || image->size != sizeof(*image) ||
-        image->checksum != fast_connect_checksum(image))
-        return 0;
-    memcpy(slots, image->slots, sizeof(image->slots));
-    return 1;
+aes67_fast_connect_is_valid(const aes67_fast_connect_image_t *image) {
+    return image->magic == AES67_FAST_CONNECT_MAGIC && image->size == sizeof(*image) &&
+           image->checksum == fast_connect_checksum(image);
 }

@@ -140,11 +140,10 @@ static void test_same_stream(void) {
 }
 
 static void test_fast_connect(void) {
-    aes67_receiver_slot_t slots[NUM_AES67_RECEIVERS], restored[NUM_AES67_RECEIVERS];
+    aes67_receiver_slot_t slots[NUM_AES67_RECEIVERS];
     aes67_fast_connect_image_t image, again;
 
     memset(slots, 0, sizeof(slots));
-    memset(restored, 0, sizeof(restored));
     for (int id = 0; id < NUM_AES67_RECEIVERS; id += 2) {
         slots[id].has_session = slots[id].is_joined = 1;
         slots[id].is_permanent = id == 0;
@@ -155,25 +154,32 @@ static void test_fast_connect(void) {
     // one with a subscription that has not been met
     strcpy(slots[1].subscription, "another");
 
-    aes67_fast_connect_save(slots, &image);
-    CHECK(aes67_fast_connect_restore(&image, restored), "restore");
+    aes67_fast_connect_save(slots, 6000, &image);
+    CHECK(aes67_fast_connect_is_valid(&image), "not valid");
+    CHECK(image.link_offset_us == 6000, "link offset %u", image.link_offset_us);
     for (int id = 0; id < NUM_AES67_RECEIVERS; id++) {
-        CHECK(restored[id].has_session == slots[id].has_session && !restored[id].is_joined &&
-                  restored[id].is_permanent == slots[id].is_permanent &&
-                  memcmp(&restored[id].session, &slots[id].session, sizeof(slots[id].session)) == 0,
+        CHECK(image.slots[id].has_session == slots[id].has_session && !image.slots[id].is_joined &&
+                  image.slots[id].is_permanent == slots[id].is_permanent &&
+                  memcmp(&image.slots[id].session, &slots[id].session, sizeof(slots[id].session)) == 0,
               "slot %d", id);
     }
 
     // the flash is only written if this differs
     slots[0].last_seen++;
-    aes67_fast_connect_save(slots, &again);
+    aes67_fast_connect_save(slots, 6000, &again);
     CHECK(memcmp(&image, &again, sizeof(image)) == 0, "a needless change");
+    aes67_fast_connect_save(slots, 3000, &again);
+    CHECK(memcmp(&image, &again, sizeof(image)) != 0, "the same");
+    image.link_offset_us = 3000;
+    CHECK(!aes67_fast_connect_is_valid(&image), "another link offset");
+    image.link_offset_us = 6000;
+    CHECK(aes67_fast_connect_is_valid(&image), "not valid");
 
     // damaged, or erased
     ((uint8_t *)&image)[sizeof(image) - 5] ^= 1;
-    CHECK(!aes67_fast_connect_restore(&image, restored), "damaged");
+    CHECK(!aes67_fast_connect_is_valid(&image), "damaged");
     memset(&image, 0xff, sizeof(image));
-    CHECK(!aes67_fast_connect_restore(&image, restored), "erased");
+    CHECK(!aes67_fast_connect_is_valid(&image), "erased");
 }
 
 int main(void) {

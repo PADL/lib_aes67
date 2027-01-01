@@ -31,6 +31,27 @@ sample_size(uint32_t encoding) {
     return encoding == AES67_CORE_L16 ? 2 : encoding == AES67_CORE_L24 ? 3 : 4;
 }
 
+#define LEAST_PACKET_TIME 1000 // microseconds, as far as the link offset goes
+
+// This leaves a third of a millisecond for a sender whose clock is ahead of ours.
+static uint32_t
+max_link_offset_frames(uint32_t rate) {
+    return AES67_RX_RING_FRAMES - rate / 3000;
+}
+
+uint32_t
+aes67_rx_ring_link_offset(uint32_t link_offset_us, uint32_t packet_time_us, uint32_t rate) {
+    const uint32_t delay_us = link_offset_us + (packet_time_us > LEAST_PACKET_TIME ? packet_time_us : LEAST_PACKET_TIME);
+    const uint32_t frames = rate / 100 * delay_us / 10000, max_frames = max_link_offset_frames(rate);
+
+    return frames < max_frames ? frames : max_frames;
+}
+
+uint32_t
+aes67_rx_ring_max_link_offset(uint32_t rate) {
+    return max_link_offset_frames(rate) * 10000 / (rate / 100) - LEAST_PACKET_TIME;
+}
+
 void
 aes67_rx_ring_clear(aes67_rx_ring_t *ring, uint32_t generation) {
     ring->channel_count = 0;
